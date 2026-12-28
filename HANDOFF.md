@@ -83,8 +83,19 @@ Python-конвейер, локальные модели. Основные до�
 - Эмбеддинги (для всех 678 чанков):
   - `unsloth/Qwen3-Embedding-4B` — **678 × 2560**;
   - `google/embeddinggemma-2` — **678 × 768** (Apache-2.0, D-010).
-- **`claim`: 676, `evidence_span`: 678, `review`: 0, `verified`: 0.**
-  Все claim — `candidate`, `confidence=U`; все evidence — `verified=false`.
+- **`claim`: 676, `evidence_span`: 678, `review`: 5, `verified`: 2.**
+  На 28.12.2026 после ручных решений владельца в чате: `claim.status` —
+  671 `candidate`, 2 `supported`, 3 `unclear`; `confidence=U` у всех;
+  `evidence_span.verified=true` у двух (claim 783efe9d о технологиях и
+  36e5388e о машинах).
+  Записаны вердикты: «рост городов» (#2) — `unclear`; «машины никогда…»
+  (#3) — `supported` по решению владельца (в источнике — отсутствие
+  свидетельств, примечание сохранено в notes); «ресурсов достаточно…»
+  (#5) — `unclear` (потеряно «при грамотном расходовании»).
+  #1 — риторический вопрос «Разве… не могут…?» на стр. 9 — владелец
+  подтвердил `supported`; #4 — «система… мотивирует» — владелец подтвердил
+  `unclear` после контекста стр. 18. Все 5 спорных случаев из shortlist
+  закрыты.
   Из 676 claim: 4 — v0.1, 17 — ранние v0.2, 465 — v0.3 по исходным 10 PDF,
   190 — новые главы 8–20 (итого 4+17+465+190=676).
 - **`automated_check`: 678 строк на каждый из 3 этапов** (2034 строки);
@@ -94,7 +105,9 @@ Python-конвейер, локальные модели. Основные до�
   - adversarial: `not_refuted` 675, `insufficient` 2, `refuted` 1;
   - `auto_supported` **657**, `auto_supported_flagged` **9**,
     `auto_unclear` **11**, `auto_contradicted` **1**.
-  Это **не человеческое ревью**; записи `review`/`verified` не менялись.
+  Эти автоматические этапы **не человеческое ревью**; они не меняли
+  `review`/`verified`. Отдельно, уже после них, владелец через чат записал
+  5 вердиктов (см. выше).
 - `run`: 10 записей — 6 completed `claim_extraction`, 1 failed (прерванный
   v0.2-прогон), 2 completed `claim_extraction_revalidation`, 1 completed
   `automated_claim_verification`.
@@ -318,12 +331,15 @@ with psycopg.connect("postgresql://postgres@127.0.0.1:55432/human2") as con:
 
 ## 7. Приоритеты следующей сессии
 
-1. **Ручное ревью 676 кандидатов (review=0, verified=false).** Начать с
-   автоматической очереди: `auto_contradicted` 1 → `auto_unclear` 11 →
-   `auto_supported_flagged` 9 → выборка из `auto_supported` 657. Использовать
-   `scripts/review_claims.py list/show/record`; автоматический вердикт — только
-   подсказка, не человеческое подтверждение. `supported` требует проверенного
-   evidence.
+1. **Продолжить ручное ревью (review=5, verified=2; 671 candidate).**
+   Записаны вердикты владельца: #1 `supported`, #2 `unclear`, #3 `supported`
+   (evidence verified), #4 `unclear`, #5 `unclear`. Все 5 спорных случаев из
+   shortlist закрыты.
+   Дальше — очередь `auto_unclear`/`auto_supported_flagged`/выборка
+   `auto_supported`; `claim_review_shortlist_ai.csv` содержит 46 AI-вердиктов,
+   `claim_review_shortlist.csv` — исходную пустую таблицу. Использовать
+   `scripts/review_claims.py list/show/record`; автоматический вердикт —
+   только подсказка. `supported` требует проверенного evidence.
 2. **Довести retrieval v2:** человеком проверить 30 gold-пар и метки
    answerable; увеличить набор (больше перефразировок/мультидок/негативов);
    заменить LLM-реранкер Gemma на специализированный cross-encoder

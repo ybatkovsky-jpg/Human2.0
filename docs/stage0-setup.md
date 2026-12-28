@@ -159,8 +159,10 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   вызова модели, точечный retry батча 61 — ещё 2. Дополнительно
   извлечение по новым главам 8–20 (195 чанков, 25 батчей) дало 191 принятого
   кандидата (190 новых claim и 191 evidence), 22 отклонено. Итог в БД:
-  **676 claim и 678 evidence_span**; все `candidate`, `confidence=U`,
-  `verified=false`, `review=0`; дублей нет. Детали и ограничения —
+  **676 claim и 678 evidence_span**; дублей нет. После автоматического прогона
+  все были `candidate`, `confidence=U`, `verified=false`; затем владелец записал
+  5 ручных вердиктов (`review=5`: 2 `supported`, 3 `unclear`, 2 evidence
+  `verified=true`), 671 claim остаётся `candidate`. Детали и ограничения —
   `benchmarks/stage0/README.md`.
 - Добавлены `scripts/revalidate_claim_report.py` (перепроверка сохранённого
   отчёта без модели) и `scripts/review_claims.py` (человеческая очередь
@@ -182,9 +184,10 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
 
 ## Следующие шаги
 
-1. Провести **ручное** ревью очереди кандидатов (`scripts/review_claims.py
-   list/show/record`): на 28.12.2026 в БД 676 непроверенных claim,
-   `review=0`; автоматические проверки лежат в `automated_check_latest` и
+1. Продолжить **ручное** ревью очереди кандидатов (`scripts/review_claims.py
+   list/show/record`): на 28.12.2026 в БД 676 claim, из них 671 `candidate`,
+   `review=5` (2 `supported`, 3 `unclear`), 2 evidence `verified`; автоматические
+   проверки лежат в `automated_check_latest` и
    помогают приоритизировать (`auto_contradicted` → `auto_unclear` →
    `auto_supported_flagged`). ИИ-проверка не выдаётся за независимую
    человеческую.

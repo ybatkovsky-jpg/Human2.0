@@ -1,8 +1,9 @@
 # Карточки утверждений (claims)
 
 В этом каталоге пока только шаблон. **Проверенных claim-карточек нет.**
-В локальной БД на 28.12.2026 — **676 непроверенных claim-кандидатов**
-(678 evidence_span, `review=0`, `verified=false`); карточки создаются только
+В локальной БД на 28.12.2026 — **676 claim** (678 evidence_span); из них
+671 `candidate`, остальные 5 прошли ручное ревью (`review=5`: 2 `supported`,
+3 `unclear`, 2 evidence `verified`); карточки создаются только
 после человеческого ревью. Автоматические этапы проверки лежат отдельно в
 `automated_check` / `automated_check_latest` (см.
 [`docs/claim-verification.md`](../../docs/claim-verification.md)) и не

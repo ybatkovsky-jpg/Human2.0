@@ -221,8 +221,10 @@ v0.2-прогоны оставили в БД 17 claim, v0.1 — 4, осталь�
 
 Токены: 611 269 prompt / 53 641 completion. Полный отчёт —
 `claim_verification_v1_full.json`. Это автоматический прескрининг для
-человека: `review=0`, `verified=false` у всех evidence. Начинать ручное
-ревью стоит с `auto_contradicted` → `auto_unclear` →
+человека: на момент автоматического прогона `review=0`, `verified=false` у всех
+evidence. После него владелец записал 5 ручных вердиктов (2 `supported`,
+3 `unclear`, 2 evidence `verified=true`), 671 claim остаётся `candidate`.
+Начинать ручное ревью стоит с `auto_contradicted` → `auto_unclear` →
 `auto_supported_flagged` → выборка `auto_supported`.
 
 ## Усложнённая retrieval-оценка v2

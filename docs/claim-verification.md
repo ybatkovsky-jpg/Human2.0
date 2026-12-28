@@ -3,8 +3,10 @@
 **Статус:** автоматический прескрининг (triage), **не человеческое ревью**.
 Таблица `automated_check` (миграция `0003_automated_checks.sql`) отделена от
 человеческой таблицы `review` и от флага `evidence_span.verified`. После
-прогона 28.12.2026: `review=0`, `verified=false` у всех evidence, все claim
-остаются `candidate` / `confidence=U`. Только человек может выставить
+автоматического прогона 28.12.2026: `review=0`, `verified=false` у всех
+evidence, все claim — `candidate` / `confidence=U`. Затем владелец отдельно
+записал 5 ручных вердиктов (2 `supported`, 3 `unclear`, 2 evidence
+`verified=true`), 671 claim остаются `candidate`. Только человек может выставить
 `supported` и `verified=true` через `scripts/review_claims.py record`.
 
 ## Этапы
@@ -94,7 +96,8 @@ python scripts/verify_claims.py --help
   `run_id`).
 - Перед использованием claim как доказательства нужен человек: начните с
   `auto_contradicted` → `auto_unclear` → `auto_supported_flagged` → выборка
-  из `auto_supported`.
+  из `auto_supported`. Автоматические вердикты — только подсказка;
+  человеческое ревью ведётся в `review` и `evidence_span.verified`.
 - Пример ограничения подстрочного валидатора: в «Проектировании будущего»
   (2007), стр. 9, фраза является риторическим вопросом «Разве современные
   технологии не могут производить необходимое количество пищи, одежды,
