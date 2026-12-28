@@ -45,7 +45,7 @@ def model_dir(cache_name: str) -> Path:
     raise SystemExit(f"No snapshot with config.json for {cache_name}")
 
 
-def encode_queries(model: dict, queries: list[str]) -> np.ndarray:
+def encode_queries(model: dict, queries: list[str], device: str = "cuda") -> np.ndarray:
     directory = model_dir(model["cache"])
     with tempfile.TemporaryDirectory(prefix="h2-eval-") as temp:
         temp_dir = Path(temp)
@@ -63,7 +63,7 @@ def encode_queries(model: dict, queries: list[str]) -> np.ndarray:
                 "--model-dir",
                 str(directory),
                 "--device",
-                "cuda",
+                device,
                 "--batch",
                 "8",
                 "--prompt-name",

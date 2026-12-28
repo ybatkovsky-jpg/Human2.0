@@ -104,25 +104,35 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   Это делает повторное извлечение идемпотентным на уровне БД; существующие
   4 claim получили отпечатки, их старые смещения evidence исправлены на
   координаты в исходном `chunk.text`.
-- Импортированы **10 локальных PDF Фреско** (3 книги + 7 глав): 10 источников,
-  10 файлов, **483 чанка**; все страницы с извлечённым текстом. Права —
+- Применена миграция `infra/migrations/0003_automated_checks.sql`:
+  таблица `automated_check` и представление `automated_check_latest` для
+  многоступенчатой **автоматической** проверки claim/evidence. Она отделена
+  от `review` и `evidence_span.verified`; автоматика не имеет права писать
+  человеческие вердикты.
+- Импортированы **23 локальных PDF Фреско** (3 книги + 20 глав): 23 источника,
+  23 файла, **678 чанков**; все страницы с извлечённым текстом. Права —
   `unknown`; локальное исследовательское использование, не для
   перераспределения. В Git — только метаданные
   `registry/library_sources.csv`; полные тексты и сетевой путь — только
-  локально в БД.
-- `Qwen3-Embedding-4B` (Studio venv, GPU): **483 эмбеддинга × 2560**;
-  совпадение chunk/embedding 483/483, русский FTS работает (запрос
-  «экономика» — 99 чанков). Эмбеддинги считаны через
+  локально в БД. `scripts/check_corpus.py` подтверждает
+  `manifest_entries=23, db_sources=23, unregistered_files=0, problems=0`.
+  Другие коллекции на сетевом шаре (Маркс, Ленин, Сталин и др.) в корпус не
+  включались по выбору владельца.
+- `Qwen3-Embedding-4B` (Studio venv, GPU): **678 эмбеддингов × 2560**;
+  совпадение chunk/embedding 678/678. Эмбеддинги считаны через
   `scripts/embed_chunks.py` (вспомогательный `scripts/_embed_studio.py`).
-- Скачана и проверена **EmbeddingGemma 2** (`google/embeddinggemma-2`,
-  Apache-2.0, 768d): **483 эмбеддинга × 768**; отдельное `.venv-gemma`
-  (sentence-transformers 6.3.0, transformers 5.27.1, torch из Studio).
-  Контрольные 10 вопросов FAQ: Qwen hit@5 8/10, Gemma hit@1 5/10,
-  MRR 0.560; это только sanity-тест (см. `benchmarks/stage0/README.md`).
+- **EmbeddingGemma 2** (`google/embeddinggemma-2`, Apache-2.0, 768d):
+  **678 эмбеддингов × 768**; отдельное `.venv-gemma` (sentence-transformers
+  6.3.0, transformers 5.27.1, torch из Studio).
 - Гибридный поиск RRF (FTS + Qwen3-Embedding-4B + EmbeddingGemma 2):
   на тех же 10 вопросах hit@1 10/10, hit@5 10/10, MRR 1.000; FTS отдельно —
   9/10, Qwen — 8/10 hit@5, Gemma — 6/10. Вопросы дословно повторяют FAQ,
-  поэтому тест лёгкий; следующий — перефразированные вопросы и reranker.
+  поэтому тест лёгкий. `scripts/eval_retrieval_v2.py` на 30 черновых
+  вопросах (10 перефразировок, 10 мультидокументных, 10 без ответа; 15/15
+  dev/test) показал, что задача стала существенно труднее: на test гибрид RRF
+  получил paraphrase hit@1 0.4, multi recall@5 0.2, false_answer 0.8;
+  LLM-реранкер (Gemma) дал paraphrase hit@1 0.2, multi recall@5 0.4,
+  false_answer 0.0 (подробности и ограничения — `benchmarks/stage0/README.md`).
   CLI: `python scripts/search_chunks.py --query ... --top 5`.
 - Мини-замер Gemma 26B на этих текстах: 32K-профиль — 22 554 токена
   промпта, 293 ответа, **13,4 с**; длинный — 155 963 токена промпта
@@ -141,11 +151,12 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   `ref=NN`). Повторный коммит тех же 4 чанков FAQ дал **0 новых строк**.
 - Результат полного прогона v0.3 по 483 чанкам (61 батч): 395 принято,
   107 отклонено; офлайн-перепроверка отчёта добавила 69 кандидатов без
-  вызова модели, точечный retry батча 61 — ещё 2. Итог в БД:
-  **486 claim и 487 evidence_span** (у одного claim два evidence),
-  все `candidate`, `confidence=U`, `verified=false`; `review=0`.
-  Дублей нет, все 487 срезов цитат и SHA-256 проверены. Детали и
-  ограничения — `benchmarks/stage0/README.md`.
+  вызова модели, точечный retry батча 61 — ещё 2. Дополнительно
+  извлечение по новым главам 8–20 (195 чанков, 25 батчей) дало 191 принятого
+  кандидата (190 новых claim и 191 evidence), 22 отклонено. Итог в БД:
+  **676 claim и 678 evidence_span**; все `candidate`, `confidence=U`,
+  `verified=false`, `review=0`; дублей нет. Детали и ограничения —
+  `benchmarks/stage0/README.md`.
 - Добавлены `scripts/revalidate_claim_report.py` (перепроверка сохранённого
   отчёта без модели) и `scripts/review_claims.py` (человеческая очередь
   ревью: `list`/`show`/`record`; запись в `review`, `supported` требует
@@ -155,17 +166,29 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   `.github/workflows/stage0-ci.yml` (compileall + unit-тесты; DB-тесты
   включаются переменной `H2_RUN_DB_TESTS=1` и требуют локальный PostgreSQL
   с применёнными миграциями).
+- Добавлен `scripts/verify_claims.py`: этапы `deterministic`, `entailment`,
+  `adversarial` и агрегация `auto_*`; результаты 28.12.2026 по 678 связкам:
+  `auto_supported` 657, `auto_supported_flagged` 9, `auto_unclear` 11,
+  `auto_contradicted` 1. Это **только автоматический прескрининг**; `review`
+  и `verified` не изменялись. Методика — `docs/claim-verification.md`.
+- Добавлены `scripts/eval_retrieval_v2.py` и
+  `benchmarks/stage0/retrieval_queries_v2.json`; набор — черновой,
+  ИИ-разметка требует ручной проверки (см. `benchmarks/stage0/README.md`).
 
 ## Следующие шаги
 
 1. Провести **ручное** ревью очереди кандидатов (`scripts/review_claims.py
-   list/show/record`): на 28.12.2026 в БД 486 непроверенных claim,
-   `review=0`. ИИ-проверка не выдаётся за независимую человеческую.
-2. Проверить гибридный поиск на перефразированных вопросах и независимых
-   документах; при возможности добавить reranker (например,
-   Qwen3-Reranker-0.6B).
-3. Расширить корпус: EPUB/HTML/DOCX/сканы, английские и независимые
-   источники (сейчас только русские PDF Фреско; права не проверены).
+   list/show/record`): на 28.12.2026 в БД 676 непроверенных claim,
+   `review=0`; автоматические проверки лежат в `automated_check_latest` и
+   помогают приоритизировать (`auto_contradicted` → `auto_unclear` →
+   `auto_supported_flagged`). ИИ-проверка не выдаётся за независимую
+   человеческую.
+2. Улучшить retrieval-оценку: ручная проверка gold-набора v2, увеличение
+   выборки, замена LLM-реранкера на специализированный cross-encoder
+   (например, Qwen3-Reranker-0.6B, ещё не скачан), настройка abstention.
+3. Расширить корпус независимыми/английскими источниками: EPUB/HTML/DOCX/сканы
+   (сейчас 23 русских PDF Фреско; права не проверены; остальные коллекции
+   сети в корпус не входят).
 4. Инфраструктура: настроить offsite-копию (провайдер не выбран),
    забрать 4-ТБ HDD; `backup_local.py --with-db` уже умеет добавлять
    `pg_dump` и проверять дамп через `pg_restore --list`.
