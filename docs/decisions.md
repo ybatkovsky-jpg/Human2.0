@@ -83,11 +83,13 @@ offsite-копии. С учётом уже подтверждённого огр
 
 Для этапов 0–1 выбран нативный путь Windows без WSL/BIOS (SVM в прошивке
 выключена и для этого пути не нужна). 28.12.2026 в пользовательское
-окружение без администратора установлены **PostgreSQL 16.15** и
-**pgvector 0.8.6** (conda-forge, portable, `%LOCALAPPDATA%\Human2.0\runtime\pg`).
+окружение без администратора установлены **PostgreSQL 16.15** (conda-forge,
+portable, `%LOCALAPPDATA%\Human2.0\runtime\pg`) и **pgvector 1.0.0**
+(официальный исходник v1.0.0 собран MSVC через Visual Studio Build Tools;
+ранее стоял conda-forge 0.8.6, расширение обновлено через `ALTER EXTENSION vector UPDATE`).
 Кластер `%LOCALAPPDATA%\Human2.0\pgdata` запущен на `127.0.0.1:55432`;
-база `human2` создана; `CREATE EXTENSION vector` и тестовый запрос
-косинусного расстояния прошли. Аутентификация — trust, доступ только с
+база `human2` создана; `CREATE EXTENSION vector`, обновление до 1.0.0,
+HNSW-индекс и тестовый запрос косинусного расстояния прошли. Аутентификация — trust, доступ только с
 localhost (на этапе 0–1 приемлемо; для сети/многопользовательского режима
 нужны пароль и отдельная настройка). SQLite не выбирается как замена
 PostgreSQL. Управление: `python scripts/pg_local.py status|start|stop`.

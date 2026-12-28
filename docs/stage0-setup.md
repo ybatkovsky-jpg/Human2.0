@@ -9,7 +9,9 @@
 
 ### PostgreSQL + pgvector
 
-- **PostgreSQL 16.15**, **pgvector 0.8.6** (conda-forge, portable).
+- **PostgreSQL 16.15** (conda-forge, portable) и **pgvector 1.0.0**
+  (официальный исходник v1.0.0 собран MSVC через Visual Studio Build Tools;
+  старт был с conda-forge 0.8.6, затем `ALTER EXTENSION vector UPDATE` в базе `human2`).
 - Установлено через `micromamba` в
   `%LOCALAPPDATA%\Human2.0\runtime\pg`.
 - Данные кластера: `%LOCALAPPDATA%\Human2.0\pgdata`.
@@ -17,12 +19,13 @@
   аутентификация `trust` **только для localhost** (для этапов 0–1
   приемлемо; для сети/многопользовательского режима нужны пароль и
   отдельная настройка).
-- Проверено: `CREATE EXTENSION vector` → `vector 0.8.6`;
-  `'[1,2,3]'::vector <=> '[1,2,4]'::vector` считается; `english` FTS
+- Проверено: `CREATE EXTENSION vector` → `vector 1.0.0`; HNSW-индекс
+  `vector_cosine_ops` создаётся; `'[1,2,3]'::vector <=> '[1,2,4]'::vector` считается; `english` FTS
   работает. Русский FTS нужно проверить из UTF-8-клиента (через
   `psql -c` из PowerShell кириллица искажалась кодировкой консоли).
-- PostgreSQL 16.15 и pgvector 0.8.6 — версии из conda-forge; upstream
-  pgvector уже 1.0.0, обновление возможно позже.
+- Исходник pgvector 1.0.0 и bat-сборка лежат в
+  `%LOCALAPPDATA%\Human2.0\runtime\pgvector-src` и
+  `%LOCALAPPDATA%\Human2.0\runtime\build_pgvector_1_0_0.bat`.
 
 Управление из корня репозитория:
 
