@@ -1,0 +1,819 @@
+{
+  "questions": 10,
+  "models": {
+    "unsloth/Qwen3-Embedding-4B": {
+      "hit@1": 0.2,
+      "hit@5": 0.8,
+      "mrr@10": 0.4033333333333333,
+      "results": [
+        {
+          "query": "Что такое Проект Венера?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 1
+          },
+          "gold_rank": 2,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 24,
+              "score": 0.773
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 1,
+              "score": 0.7454
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 9,
+              "score": 0.6954
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 27,
+              "score": 0.6629
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 67,
+              "score": 0.6551
+            }
+          ]
+        },
+        {
+          "query": "Что такое «ресурсо-ориентированная экономика»?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 2
+          },
+          "gold_rank": 5,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 14,
+              "score": 0.7224
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-best-money-2002-ch07",
+              "page": 2,
+              "score": 0.7208
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-best-money-2002-ch07",
+              "page": 5,
+              "score": 0.7144
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 24,
+              "score": 0.7105
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 2,
+              "score": 0.6982
+            }
+          ]
+        },
+        {
+          "query": "Каких взглядов вы придерживаетесь относительно денег?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 4
+          },
+          "gold_rank": null,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 48,
+              "score": 0.5396
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-best-money-2002-ch07",
+              "page": 6,
+              "score": 0.5263
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-best-money-2002-ch04",
+              "page": 2,
+              "score": 0.5259
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 22,
+              "score": 0.5199
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-designing-future-2007",
+              "page": 24,
+              "score": 0.4978
+            }
+          ]
+        },
+        {
+          "query": "В чем заключаются основные пагубные последствия денежной системы?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 4
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 4,
+              "score": 0.7239
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-best-money-2002-ch06",
+              "page": 1,
+              "score": 0.6421
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-best-money-2002-ch07",
+              "page": 1,
+              "score": 0.631
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-best-money-2002-ch06",
+              "page": 6,
+              "score": 0.6263
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 10,
+              "score": 0.6205
+            }
+          ]
+        },
+        {
+          "query": "Каков план действий?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 7
+          },
+          "gold_rank": null,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 67,
+              "score": 0.4148
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 1,
+              "score": 0.3893
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-designing-future-2007",
+              "page": 6,
+              "score": 0.3882
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 9,
+              "score": 0.3829
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 18,
+              "score": 0.3796
+            }
+          ]
+        },
+        {
+          "query": "Каким Вы видите коллапс существующей системы?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 11
+          },
+          "gold_rank": 3,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 13,
+              "score": 0.7062
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 43,
+              "score": 0.669
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 11,
+              "score": 0.6292
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 17,
+              "score": 0.6206
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 13,
+              "score": 0.5898
+            }
+          ]
+        },
+        {
+          "query": "Как будет происходить переход к предлагаемой системе?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 12
+          },
+          "gold_rank": 3,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 30,
+              "score": 0.5871
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 17,
+              "score": 0.5457
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 12,
+              "score": 0.4819
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 27,
+              "score": 0.4772
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-designing-future-2007",
+              "page": 25,
+              "score": 0.4717
+            }
+          ]
+        },
+        {
+          "query": "Что будет со старыми городами?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 21
+          },
+          "gold_rank": 3,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 22,
+              "score": 0.6145
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-designing-future-2007",
+              "page": 31,
+              "score": 0.5889
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 21,
+              "score": 0.578
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 24,
+              "score": 0.5517
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 20,
+              "score": 0.5351
+            }
+          ]
+        },
+        {
+          "query": "Расскажите кратко, как Вы проектировали циркулярный город?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 21
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 21,
+              "score": 0.725
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 21,
+              "score": 0.6624
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 25,
+              "score": 0.6543
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 36,
+              "score": 0.6525
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 25,
+              "score": 0.6227
+            }
+          ]
+        },
+        {
+          "query": "Какие изменения вы ожидаете в архитектуре?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 22
+          },
+          "gold_rank": 3,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-designing-future-2007",
+              "page": 72,
+              "score": 0.5401
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 24,
+              "score": 0.5379
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 22,
+              "score": 0.5349
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 34,
+              "score": 0.5212
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-designing-future-2007",
+              "page": 37,
+              "score": 0.5049
+            }
+          ]
+        }
+      ]
+    },
+    "google/embeddinggemma-2": {
+      "hit@1": 0.5,
+      "hit@5": 0.6,
+      "mrr@10": 0.5599999999999999,
+      "results": [
+        {
+          "query": "Что такое Проект Венера?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 1
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 1,
+              "score": 0.8197
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 65,
+              "score": 0.8057
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 50,
+              "score": 0.7991
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 11,
+              "score": 0.7981
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 24,
+              "score": 0.7958
+            }
+          ]
+        },
+        {
+          "query": "Что такое «ресурсо-ориентированная экономика»?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 2
+          },
+          "gold_rank": 3,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 14,
+              "score": 0.815
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 17,
+              "score": 0.8144
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 2,
+              "score": 0.7984
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 24,
+              "score": 0.7967
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 14,
+              "score": 0.7944
+            }
+          ]
+        },
+        {
+          "query": "Каких взглядов вы придерживаетесь относительно денег?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 4
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 4,
+              "score": 0.7699
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-designing-future-2007",
+              "page": 22,
+              "score": 0.7664
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-best-money-2002-ch06",
+              "page": 1,
+              "score": 0.7417
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 48,
+              "score": 0.7386
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-best-money-2002-ch06",
+              "page": 3,
+              "score": 0.738
+            }
+          ]
+        },
+        {
+          "query": "В чем заключаются основные пагубные последствия денежной системы?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 4
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 4,
+              "score": 0.786
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 10,
+              "score": 0.755
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 9,
+              "score": 0.7546
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-best-money-2002-ch07",
+              "page": 6,
+              "score": 0.7514
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-best-money-2002-ch07",
+              "page": 1,
+              "score": 0.7493
+            }
+          ]
+        },
+        {
+          "query": "Каков план действий?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 7
+          },
+          "gold_rank": null,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 1,
+              "score": 0.721
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-designing-future-2007",
+              "page": 71,
+              "score": 0.7149
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 67,
+              "score": 0.7143
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 56,
+              "score": 0.7112
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-designing-future-2007",
+              "page": 6,
+              "score": 0.7091
+            }
+          ]
+        },
+        {
+          "query": "Каким Вы видите коллапс существующей системы?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 11
+          },
+          "gold_rank": null,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 13,
+              "score": 0.7906
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 43,
+              "score": 0.7792
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-designing-future-2007",
+              "page": 25,
+              "score": 0.77
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 5,
+              "score": 0.7675
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 17,
+              "score": 0.7653
+            }
+          ]
+        },
+        {
+          "query": "Как будет происходить переход к предлагаемой системе?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 12
+          },
+          "gold_rank": 10,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 17,
+              "score": 0.7634
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 30,
+              "score": 0.7582
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-designing-future-2007",
+              "page": 27,
+              "score": 0.7576
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 8,
+              "score": 0.7559
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 24,
+              "score": 0.7534
+            }
+          ]
+        },
+        {
+          "query": "Что будет со старыми городами?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 21
+          },
+          "gold_rank": 6,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 22,
+              "score": 0.7528
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 20,
+              "score": 0.751
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-designing-future-2007",
+              "page": 31,
+              "score": 0.738
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-future-beyond-2011",
+              "page": 15,
+              "score": 0.7281
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-faq-2012",
+              "page": 24,
+              "score": 0.7267
+            }
+          ]
+        },
+        {
+          "query": "Расскажите кратко, как Вы проектировали циркулярный город?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 21
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 21,
+              "score": 0.8557
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 25,
+              "score": 0.8011
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-designing-future-2007",
+              "page": 36,
+              "score": 0.7895
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-faq-2012",
+              "page": 10,
+              "score": 0.7708
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-designing-future-2007",
+              "page": 32,
+              "score": 0.7681
+            }
+          ]
+        },
+        {
+          "query": "Какие изменения вы ожидаете в архитектуре?",
+          "gold": {
+            "source_key": "fresco-faq-2012",
+            "page": 22
+          },
+          "gold_rank": 1,
+          "top5": [
+            {
+              "rank": 1,
+              "source_key": "fresco-faq-2012",
+              "page": 22,
+              "score": 0.7798
+            },
+            {
+              "rank": 2,
+              "source_key": "fresco-faq-2012",
+              "page": 24,
+              "score": 0.7544
+            },
+            {
+              "rank": 3,
+              "source_key": "fresco-faq-2012",
+              "page": 23,
+              "score": 0.7442
+            },
+            {
+              "rank": 4,
+              "source_key": "fresco-designing-future-2007",
+              "page": 34,
+              "score": 0.743
+            },
+            {
+              "rank": 5,
+              "source_key": "fresco-designing-future-2007",
+              "page": 72,
+              "score": 0.741
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

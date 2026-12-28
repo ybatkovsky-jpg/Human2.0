@@ -111,3 +111,13 @@ PostgreSQL. Управление: `python scripts/pg_local.py status|start|stop`
 работоспособность 162K/198K и высокую скорость Gemma; они являются
 входными данными этапа 0 и сами по себе не являются научной приёмкой
 качества на корпусе проекта.
+
+### D-010. EmbeddingGemma 2 — второй эмбеддер для сравнения
+
+28.12.2026 скачана `google/embeddinggemma-2` (Apache-2.0, 768d) в HF-кэш.
+Studio venv не обновлялся: для модели создано отдельное `.venv-gemma`
+(sentence-transformers 6.3.0, transformers 5.27.1, torch из Studio).
+Посчитаны эмбеддинги 483 чанков для EmbeddingGemma 2 и ранее для
+Qwen3-Embedding-4B. На 10 вопросах FAQ: Qwen hit@5 8/10, Gemma hit@1
+5/10 и MRR 0.560 — это sanity-тест на одном документе, не выбор
+финальной модели. Оба варианта оставлены для гибридного поиска/reranker.

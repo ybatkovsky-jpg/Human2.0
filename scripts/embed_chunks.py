@@ -38,12 +38,19 @@ def main() -> int:
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument("--limit", type=int, default=0, help="0 = all missing")
+    parser.add_argument("--model-id", default=MODEL_ID)
+    parser.add_argument("--model-dir", default=str(MODEL_DIR))
+    parser.add_argument("--python", default=str(STUDIO_PY), help="Python with sentence-transformers/torch")
+    parser.add_argument("--prompt-name", default=None, help="ST prompt name for documents (model-specific)")
     args = parser.parse_args()
 
-    if not STUDIO_PY.exists():
-        raise SystemExit(f"Unsloth Studio Python not found: {STUDIO_PY}")
-    if not MODEL_DIR.exists():
-        raise SystemExit(f"Embedding model not found: {MODEL_DIR}")
+    python = Path(args.python)
+    model_dir = Path(args.model_dir)
+    model_id = args.model_id
+    if not python.exists():
+        raise SystemExit(f"Embedding Python not found: {python}")
+    if not model_dir.exists():
+        raise SystemExit(f"Embedding model not found: {model_dir}")
     query = """
         SELECT c.id, c.text
         FROM chunk c
@@ -53,7 +60,7 @@ def main() -> int:
         )
         ORDER BY c.created_at, c.file_id, c.ordinal
     """
-    params: tuple = (MODEL_ID,)
+    params: tuple = (model_id,)
     if args.limit > 0:
         query += " LIMIT %s"
         params += (args.limit,)
@@ -72,21 +79,24 @@ def main() -> int:
             input_path.write_text(json.dumps(texts, ensure_ascii=False), encoding="utf-8")
             env = os.environ.copy()
             env["PYTHONIOENCODING"] = "utf-8"
+            command = [
+                str(python),
+                str(ROOT / "scripts" / "_embed_studio.py"),
+                "--input",
+                str(input_path),
+                "--output",
+                str(vectors_path),
+                "--model-dir",
+                str(model_dir),
+                "--device",
+                args.device,
+                "--batch",
+                str(args.batch),
+            ]
+            if args.prompt_name:
+                command += ["--prompt-name", args.prompt_name]
             result = subprocess.run(
-                [
-                    str(STUDIO_PY),
-                    str(ROOT / "scripts" / "_embed_studio.py"),
-                    "--input",
-                    str(input_path),
-                    "--output",
-                    str(vectors_path),
-                    "--model-dir",
-                    str(MODEL_DIR),
-                    "--device",
-                    args.device,
-                    "--batch",
-                    str(args.batch),
-                ],
+                command,
                 cwd=str(ROOT),
                 capture_output=True,
                 text=True,
@@ -112,11 +122,11 @@ def main() -> int:
                         dims = EXCLUDED.dims, embedding = EXCLUDED.embedding, created_at = now()
                     """,
                     [
-                        (chunk_id, MODEL_ID, dims, "[" + ",".join(f"{float(x):.8g}" for x in vector) + "]")
+                        (chunk_id, model_id, dims, "[" + ",".join(f"{float(x):.8g}" for x in vector) + "]")
                         for chunk_id, vector in zip(ids, vectors)
                     ],
                 )
-        print(f"stored {len(ids)} embeddings, dims={dims}, model={MODEL_ID}")
+        print(f"stored {len(ids)} embeddings, dims={dims}, model={model_id}")
     return 0
 
 
