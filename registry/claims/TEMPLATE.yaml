@@ -1,0 +1,33 @@
+{
+  "claim_id": "CLM-0000",
+  "text": "",
+  "claim_type": "fact",
+  "confidence": "U",
+  "scope": "",
+  "conditions": "",
+  "track": "",
+  "hypothesis_ids": [],
+  "evidence": [
+    {
+      "source_id": "",
+      "file": "",
+      "page": "",
+      "section": "",
+      "quote": "",
+      "quote_sha256": ""
+    }
+  ],
+  "counterevidence": [],
+  "verification": {
+    "status": "candidate",
+    "checked_by": "",
+    "checked_at": "",
+    "notes": ""
+  },
+  "provenance": {
+    "run_id": "",
+    "model": "",
+    "prompt_version": "",
+    "created_by": ""
+  }
+}
