@@ -1,0 +1,14 @@
+{
+  "id": "H012",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Public capital fund improves distribution",
+  "status": "untested",
+  "falsification": "No net benefit after governance and opportunity costs",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-02.csv",
+    "report": "research/her/reports/HER-02.md"
+  }
+}

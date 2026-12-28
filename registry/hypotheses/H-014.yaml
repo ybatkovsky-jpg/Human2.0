@@ -1,0 +1,14 @@
+{
+  "id": "H-014",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Стратегическая мобилизация",
+  "status": "partial",
+  "falsification": null,
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-03.csv",
+    "report": "research/her/reports/HER-03.md"
+  }
+}

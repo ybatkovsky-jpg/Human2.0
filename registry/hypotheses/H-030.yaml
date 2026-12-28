@@ -1,0 +1,14 @@
+{
+  "id": "H-030",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Потери фонда и стоимость контроля могут сорвать гарантии",
+  "status": "arithmetic conditional",
+  "falsification": "Проверить порог и реальные расходы на аудит и потери",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-07-09.csv",
+    "report": "research/her/reports/HER-07-09.md"
+  }
+}

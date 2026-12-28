@@ -1,0 +1,14 @@
+{
+  "id": "H-024",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Цифровая оптимизация повышает устойчивость при шоках",
+  "status": "untested_against_baseline",
+  "falsification": "Сравнить с поведением рынков и плановой системой при одинаковых ресурсах",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-05-06.csv",
+    "report": "research/her/reports/HER-05-06.md"
+  }
+}

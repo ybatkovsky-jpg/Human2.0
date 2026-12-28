@@ -1,0 +1,14 @@
+{
+  "id": "H-025",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Внешние продажи достаточны для поддержки гарантий",
+  "status": "untested",
+  "falsification": "Проверить спрос, контракты и конкурентоспособность",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-05-06.csv",
+    "report": "research/her/reports/HER-05-06.md"
+  }
+}

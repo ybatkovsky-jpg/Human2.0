@@ -1,0 +1,14 @@
+{
+  "id": "H-021",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Положительный фонд достаточен для жизнеспособности",
+  "status": "refuted_in_synthetic_model",
+  "falsification": "Базовый случай: +58.5 млн, но непроходные труд, энергия, мощности",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-05-06.csv",
+    "report": "research/her/reports/HER-05-06.md"
+  }
+}

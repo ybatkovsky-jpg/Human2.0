@@ -1,0 +1,22 @@
+id,statement,status,falsification,source_csv,source_report
+H011,Hybrid coordination reduces shortages,untested,No improvement over regulated market at comparable cost,research/her/hypotheses/HER-02.csv,research/her/reports/HER-02.md
+H012,Public capital fund improves distribution,untested,No net benefit after governance and opportunity costs,research/her/hypotheses/HER-02.csv,research/her/reports/HER-02.md
+H013,Automation permits shorter hours,conditional,Output or real income falls under controlled comparison,research/her/hypotheses/HER-02.csv,research/her/reports/HER-02.md
+H-014,Стратегическая мобилизация,partial,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-015,Постепенные реформы,historical support,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-016,Гарантии совместимы с рынком,empirical support,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-017,Цифровая координация эффективнее бюрократии,untested,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-018,Риск захвата общественных активов,untested,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-019,Снижение зависимости от денег лучше отмены,untested,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-020,Распределённая архитектура устойчивее,untested,,research/her/hypotheses/HER-03.csv,research/her/reports/HER-03.md
+H-021,Положительный фонд достаточен для жизнеспособности,refuted_in_synthetic_model,"Базовый случай: +58.5 млн, но непроходные труд, энергия, мощности",research/her/hypotheses/HER-05-06.csv,research/her/reports/HER-05-06.md
+H-022,Автоматизация сама позволяет перейти к 20 ч,not_supported_in_grid,При текущих мощностях 216/216 невыполнимы при полном спросе; проверить фактические данные,research/her/hypotheses/HER-05-06.csv,research/her/reports/HER-05-06.md
+H-023,Возможна полная статическая корзина при 20 ч и расширенной инфраструктуре,conditional_synthetic_support,"Сценарий expanded_20h, проверить капвложения и реальные трудовые коэффициенты",research/her/hypotheses/HER-05-06.csv,research/her/reports/HER-05-06.md
+H-024,Цифровая оптимизация повышает устойчивость при шоках,untested_against_baseline,Сравнить с поведением рынков и плановой системой при одинаковых ресурсах,research/her/hypotheses/HER-05-06.csv,research/her/reports/HER-05-06.md
+H-025,Внешние продажи достаточны для поддержки гарантий,untested,"Проверить спрос, контракты и конкурентоспособность",research/her/hypotheses/HER-05-06.csv,research/her/reports/HER-05-06.md
+H-026,Гарантии совместимы с достаточным добровольным трудом,partial evidence; synthetic conditional,Проверить реальную реакцию занятости на гарантию и альтернативные зарплаты,research/her/hypotheses/HER-07-09.csv,research/her/reports/HER-07-09.md
+H-027,Участие в прибыли повышает добровольное предложение труда,synthetic conditional; survey support,"Контрольный пилот закрепленных выплат, учет зарплаты и отбора",research/her/hypotheses/HER-07-09.csv,research/her/reports/HER-07-09.md
+H-028,Общественный дивиденд снижает концентрацию дохода,conditional arithmetic,Проверить распределение капиталов и эффекты накопления,research/her/hypotheses/HER-07-09.csv,research/her/reports/HER-07-09.md
+H-029,Гибрид одновременно снижает неравенство и сохраняет труд,not robust,Фиксированная гибридная политика не проходит центральный 32h или adverse; повторить с реальными данными,research/her/hypotheses/HER-07-09.csv,research/her/reports/HER-07-09.md
+H-030,Потери фонда и стоимость контроля могут сорвать гарантии,arithmetic conditional,Проверить порог и реальные расходы на аудит и потери,research/her/hypotheses/HER-07-09.csv,research/her/reports/HER-07-09.md
+H-031,Разделение полномочий предотвращает захват управления,untested,"Испытания институциональных гейтов, сговор и независимость назначения",research/her/hypotheses/HER-07-09.csv,research/her/reports/HER-07-09.md

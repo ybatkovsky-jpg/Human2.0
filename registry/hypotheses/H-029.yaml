@@ -1,0 +1,14 @@
+{
+  "id": "H-029",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Гибрид одновременно снижает неравенство и сохраняет труд",
+  "status": "not robust",
+  "falsification": "Фиксированная гибридная политика не проходит центральный 32h или adverse; повторить с реальными данными",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-07-09.csv",
+    "report": "research/her/reports/HER-07-09.md"
+  }
+}

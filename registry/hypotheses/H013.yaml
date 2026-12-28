@@ -1,0 +1,14 @@
+{
+  "id": "H013",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Automation permits shorter hours",
+  "status": "conditional",
+  "falsification": "Output or real income falls under controlled comparison",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-02.csv",
+    "report": "research/her/reports/HER-02.md"
+  }
+}

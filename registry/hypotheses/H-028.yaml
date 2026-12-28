@@ -1,0 +1,14 @@
+{
+  "id": "H-028",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Общественный дивиденд снижает концентрацию дохода",
+  "status": "conditional arithmetic",
+  "falsification": "Проверить распределение капиталов и эффекты накопления",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-07-09.csv",
+    "report": "research/her/reports/HER-07-09.md"
+  }
+}

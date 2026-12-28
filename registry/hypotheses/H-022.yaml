@@ -1,0 +1,14 @@
+{
+  "id": "H-022",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Автоматизация сама позволяет перейти к 20 ч",
+  "status": "not_supported_in_grid",
+  "falsification": "При текущих мощностях 216/216 невыполнимы при полном спросе; проверить фактические данные",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-05-06.csv",
+    "report": "research/her/reports/HER-05-06.md"
+  }
+}

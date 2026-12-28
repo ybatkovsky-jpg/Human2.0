@@ -1,0 +1,14 @@
+{
+  "id": "H-023",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Возможна полная статическая корзина при 20 ч и расширенной инфраструктуре",
+  "status": "conditional_synthetic_support",
+  "falsification": "Сценарий expanded_20h, проверить капвложения и реальные трудовые коэффициенты",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-05-06.csv",
+    "report": "research/her/reports/HER-05-06.md"
+  }
+}

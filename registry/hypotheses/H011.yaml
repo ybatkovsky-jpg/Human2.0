@@ -1,0 +1,14 @@
+{
+  "id": "H011",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Hybrid coordination reduces shortages",
+  "status": "untested",
+  "falsification": "No improvement over regulated market at comparable cost",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-02.csv",
+    "report": "research/her/reports/HER-02.md"
+  }
+}

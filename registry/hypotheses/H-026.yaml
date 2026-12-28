@@ -1,0 +1,14 @@
+{
+  "id": "H-026",
+  "track": "HER",
+  "version": "v1.0-alpha",
+  "statement": "Гарантии совместимы с достаточным добровольным трудом",
+  "status": "partial evidence; synthetic conditional",
+  "falsification": "Проверить реальную реакцию занятости на гарантию и альтернативные зарплаты",
+  "evidence": [],
+  "source": {
+    "pack": "research/her",
+    "hypotheses_csv": "research/her/hypotheses/HER-07-09.csv",
+    "report": "research/her/reports/HER-07-09.md"
+  }
+}
