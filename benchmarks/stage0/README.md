@@ -247,7 +247,8 @@ evidence. После него владелец записал 5 ручных в�
   AUROC;
 - пятый метод — **LLM-реранкер**: локальная Gemma переоценивает top-15
   гибридных RRF-кандидатов. Это не Qwen3-Reranker-0.6B; замена на
-  специализированный cross-encoder остаётся опцией.
+  специализированный cross-encoder остаётся опцией (в v2.1 сравнение с
+  Qwen3-Reranker-0.6B сделано — см. следующий раздел).
 
 Результаты на **test** (по 5 вопросов каждого типа; ablation — малая
 выборка, не обобщать):
@@ -275,3 +276,94 @@ evidence. После него владелец записал 5 ручных в�
 `retrieval_v2_comparison.json`. Векторы запросов кэшируются в
 `data/retrieval_v2_query_vectors.json` (вне Git); для GPU-кодирования
 останавливайте Gemma, затем запускайте оценку с `--query-cache`.
+
+## Retrieval v2.1 (28.12.2026): 60 вопросов, FTS-OR и Qwen3-Reranker
+
+Набор `retrieval_queries_v2_1.json` расширен до **60 вопросов**: 20
+перефразировок, 20 мультидокументных (gold — две страницы из разных
+книг/глав), 20 без ответа; **30 dev / 30 test** (по 10 каждого типа в каждом
+сплите). Старые 30 вопросов v2 включены без изменений (P1–P10, M1–M10,
+U1–U10), добавлены P11–P20, M11–M20, U11–U20. Разметка по-прежнему
+**ИИ-черновик**: все gold-страницы проверены на существование в БД
+(`validate_gold_pages`), но человеком не выверены; n=10 на тип в test —
+пилот, а не строгий бенчмарк.
+
+Что изменилось в оценщике (`scripts/eval_retrieval_v2_1.py`):
+
+- **FTS-OR**: `eval_retrieval.py` получил `build_or_tsquery` и
+  `fts_search(..., mode="or")` — слова запроса соединяются через `|`, вместо
+  AND-семантики `plainto_tsquery` (из-за которой перефразировки давали 0).
+  AND-вариант оставлен для сравнения (`fts`);
+- **hybrid RRF** считается и по FTS-AND (`hybrid_rrf`), и по FTS-OR
+  (`hybrid_rrf_or`);
+- **два реранкера** переоценивают top-15 кандидатов `hybrid_rrf_or`:
+  локальная Gemma (LLM-реранкер из v2, оценки 0–10) и
+  **Qwen3-Reranker-0.6B** (`CrossEncoder`, сырая разность логитов yes−no).
+  Qwen3-реранкер работает в `.venv-gemma` (sentence-transformers 6.3.0) и
+  вызывается подпроцессом `scripts/_rerank_qwen.py`; модель лежит в
+  `data/models/Qwen3-Reranker-0.6B` (1 191 588 280 байт, вне Git).
+
+Результаты на **test** (n=10 на тип; порог abstention выбран только на dev):
+
+| Метод | paraphrase hit@1 | hit@5 | MRR@10 | multi all@5 | multi recall@5 | unanswerable false_answer | answered_rate | AUROC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| FTS (AND) | 0.0 | 0.0 | 0.000 | 0.0 | 0.00 | 0.0 | 0.00 | 0.50 |
+| FTS-OR | 0.1 | 0.2 | 0.150 | 0.0 | 0.25 | 0.2 | 0.55 | 0.73 |
+| Qwen3-Embedding-4B | 0.2 | 0.4 | 0.289 | 0.1 | 0.30 | 0.2 | 0.95 | 0.92 |
+| EmbeddingGemma 2 | 0.3 | 0.4 | 0.325 | 0.0 | 0.30 | 0.1 | 0.70 | 0.90 |
+| Hybrid RRF (FTS-AND) | 0.4 | 0.4 | 0.414 | 0.0 | 0.25 | 0.7 | 0.80 | 0.59 |
+| Hybrid RRF (FTS-OR) | 0.2 | 0.4 | 0.292 | 0.0 | 0.35 | 0.5 | 0.70 | 0.57 |
+| Hybrid RRF-OR + Gemma reranker | 0.3 | 0.4 | 0.379 | 0.0 | 0.30 | 0.0 | 1.00 | 1.00 |
+| Hybrid RRF-OR + Qwen3-Reranker-0.6B | 0.2 | 0.4 | 0.324 | 0.0 | 0.25 | 0.1 | 1.00 | 0.98 |
+
+Dev (n=10 на тип, для контроля): Gemma-реранкер — paraphrase hit@1 0.5,
+MRR 0.608, multi all@5 0.40, recall@5 0.60; Qwen3-реранкер — hit@1 0.5,
+MRR 0.633, multi all@5 0.10, recall@5 0.40; у обоих False answer на dev 0.
+Полные dev/test/all, пороги, top-5 и per-query — в
+`retrieval_v2_1_comparison.json`.
+
+Честные выводы (осторожно: одна ошибка на test = 0.1):
+
+- **FTS-OR лечит нулевой recall**, но не даёт общего выигрыша: на test
+  перефразировки 0.1 hit@1 / 0.2 hit@5 (было 0/0), multi recall@5 0.25
+  (было 0), однако гибрид с OR-семантикой проигрывает гибриду с AND
+  (hit@1 0.2 vs 0.4, MRR 0.292 vs 0.414) — OR добавляет шумовых кандидатов;
+- **Qwen3-Reranker-0.6B и Gemma-реранкер резко улучшают abstention**:
+  AUROC 0.57 у гибрида → 0.98 у Qwen3 и 1.00 у Gemma; false_answer 0.50 →
+  0.10 и 0.00. При этом у базового RRF «уверенность» — верхний RRF-балл
+  (ранговая величина), поэтому сравнивать её с калиброванным скором
+  реранкера как detector нельзя; для abstention нужен отдельный калибратор;
+- **по ранжированию на этом пилоте Gemma немного сильнее Qwen3**:
+  test MRR 0.379 vs 0.324, paraphrase hit@1 0.3 vs 0.2, multi recall@5 0.30
+  vs 0.25; на dev Qwen3 чуть выше по MRR (0.633 vs 0.608), но заметно ниже
+  по multi recall@5 (0.40 vs 0.60). Различия в пределах малой выборки — для
+  выбора реранкера нужен больший человеко-проверенный набор;
+- **скорость — сильная сторона Qwen3-реранкера**: 900 пар (60×15) за 18.3 с
+  на RTX 3090; Gemma-реранкер — 60 запросов примерно за 250 с (~4 с/запрос),
+  и на 24 ГБ VRAM её нужно останавливать перед GPU-кодированием/запуском
+  других моделей;
+- ни один метод не нашёл обе gold-страницы мультидокументных вопросов в
+  top-5 (all@5 = 0); Qwen3-реранкер на test потерял recall@5 у M16 и M19
+  (0.50 → 0.00), Gemma — у M19; это указывает на хрупкость top-5;
+- порог abstention на 20+20 dev-вопросах всё ещё грубый; у Qwen3 остался
+  один false answer на test (U06 про число сотрудников The Venus Project в
+  2026 году).
+
+Воспроизведение (по шагам; Qwen3-реранкер и Gemma можно гонять по
+отдельности на 24 ГБ VRAM и затем свести через
+`scripts/merge_retrieval_v2_1_reports.py`):
+
+```powershell
+# векторы 60 запросов (Gemma должна быть остановлена) — кэш data/retrieval_v2_1_query_vectors.json
+python scripts\eval_retrieval_v2_1.py --cache-only --embed-device cuda --query-cache data\retrieval_v2_1_query_vectors.json
+# Gemma-реранкер (сервер Gemma запущен):
+python scripts\eval_retrieval_v2_1.py --query-cache data\retrieval_v2_1_query_vectors.json --reranker gemma --out benchmarks\stage0\retrieval_v2_1_gemma.json
+# Qwen3-реранкер (Gemma остановлена; нужен .venv-gemma и data/models/Qwen3-Reranker-0.6B):
+python scripts\eval_retrieval_v2_1.py --query-cache data\retrieval_v2_1_query_vectors.json --reranker qwen3 --out benchmarks\stage0\retrieval_v2_1_qwen3.json
+# свести два отчёта (скрипт сверяет совпадение базовых метрик):
+python scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retrieval_v2_1_gemma.json --qwen3 benchmarks\stage0\retrieval_v2_1_qwen3.json --out benchmarks\stage0\retrieval_v2_1_comparison.json
+```
+
+Промежуточные отчёты по отдельным реранкерам в Git не коммитятся (их можно
+пересоздать командами выше); в репозитории лежит только итоговый
+`retrieval_v2_1_comparison.json`.

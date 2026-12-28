@@ -137,7 +137,13 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   dev/test) показал, что задача стала существенно труднее: на test гибрид RRF
   получил paraphrase hit@1 0.4, multi recall@5 0.2, false_answer 0.8;
   LLM-реранкер (Gemma) дал paraphrase hit@1 0.2, multi recall@5 0.4,
-  false_answer 0.0 (подробности и ограничения — `benchmarks/stage0/README.md`).
+  false_answer 0.0. **Retrieval v2.1** (60 AI-черновых вопросов: 20
+  перефразировок, 20 мультидокументных, 20 без ответа; 30 dev / 30 test)
+  добавил FTS-OR и сравнил Gemma с локальным Qwen3-Reranker-0.6B: на test
+  FTS-OR поднял paraphrase hit@1 с 0 до 0.1, оба реранкера резко улучшили
+  abstention (AUROC 0.98–1.00 против 0.57 у гибрида), но all@5
+  мультидокументных остался 0; мелкая выборка (n=10 на тип) не позволяет
+  выбрать реранкер. Подробности и ограничения — `benchmarks/stage0/README.md`.
   CLI: `python scripts/search_chunks.py --query ... --top 5`.
 - Мини-замер Gemma 26B на этих текстах: 32K-профиль — 22 554 токена
   промпта, 293 ответа, **13,4 с**; длинный — 155 963 токена промпта
@@ -181,6 +187,13 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
 - Добавлены `scripts/eval_retrieval_v2.py` и
   `benchmarks/stage0/retrieval_queries_v2.json`; набор — черновой,
   ИИ-разметка требует ручной проверки (см. `benchmarks/stage0/README.md`).
+- Добавлены `scripts/eval_retrieval_v2_1.py`, `scripts/_rerank_qwen.py` и
+  `scripts/merge_retrieval_v2_1_reports.py`, набор
+  `benchmarks/stage0/retrieval_queries_v2_1.json` (60 вопросов, 30/30
+  dev/test) и итоговый отчёт `retrieval_v2_1_comparison.json`; FTS получил
+  OR-семантику (`build_or_tsquery`). Qwen3-Reranker-0.6B скачан локально в
+  `data/models/` (вне Git) и запускается через `.venv-gemma`. Разметка —
+  ИИ-черновик, требует ручной проверки.
 
 ## Следующие шаги
 
@@ -191,9 +204,10 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
    помогают приоритизировать (`auto_contradicted` → `auto_unclear` →
    `auto_supported_flagged`). ИИ-проверка не выдаётся за независимую
    человеческую.
-2. Улучшить retrieval-оценку: ручная проверка gold-набора v2, увеличение
-   выборки, замена LLM-реранкера на специализированный cross-encoder
-   (например, Qwen3-Reranker-0.6B, ещё не скачан), настройка abstention.
+2. Retrieval v2.1 сделан 28.12.2026; дальше — ручная выверка gold-набора
+   v2.1 (60 вопросов), увеличение выборки (100+ вопросов), выбор реранкера
+   (Gemma vs Qwen3-Reranker-0.6B) на большем наборе и отдельная калибровка
+   abstention (верхний балл RRF — не калиброванная уверенность).
 3. Расширить корпус независимыми/английскими источниками: EPUB/HTML/DOCX/сканы
    (сейчас 23 русских PDF Фреско; права не проверены; остальные коллекции
    сети в корпус не входят).

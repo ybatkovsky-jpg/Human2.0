@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import tempfile
 from pathlib import Path
@@ -113,7 +114,50 @@ def load_embeddings(model_id: str) -> tuple[list[dict], np.ndarray]:
     return meta, matrix
 
 
-def fts_search(con: psycopg.Connection, query: str, limit: int = 50) -> list[dict]:
+def build_or_tsquery(query: str) -> str:
+    """Build an OR tsquery string from words (used to avoid plainto AND recall trap)."""
+    words = re.findall(r"[0-9A-Za-zА-Яа-яЁё]+", query.lower())
+    words = [word for word in words if len(word) >= 2]
+    if not words:
+        return ""
+    return " | ".join(f"'{word}'" for word in words)
+
+
+def fts_search(
+    con: psycopg.Connection,
+    query: str,
+    limit: int = 50,
+    mode: str = "and",
+) -> list[dict]:
+    if mode == "or":
+        or_query = build_or_tsquery(query)
+        if not or_query:
+            return []
+        rows = con.execute(
+            """
+            SELECT c.id, s.source_key, c.page_start, c.ordinal,
+                   ts_rank_cd(c.tsv, to_tsquery('russian', %s) ||
+                                      to_tsquery('english', %s)) AS rank
+            FROM chunk c
+            JOIN source_file f ON f.id = c.file_id
+            JOIN source s ON s.id = f.source_id
+            WHERE c.tsv @@ (to_tsquery('russian', %s) ||
+                            to_tsquery('english', %s))
+            ORDER BY rank DESC
+            LIMIT %s
+            """,
+            (or_query, or_query, or_query, or_query, limit),
+        ).fetchall()
+        return [
+            {
+                "chunk_id": str(row[0]),
+                "source_key": row[1],
+                "page": row[2],
+                "ordinal": row[3],
+                "score": float(row[4]),
+            }
+            for row in rows
+        ]
     rows = con.execute(
         """
         SELECT c.id, s.source_key, c.page_start, c.ordinal,
