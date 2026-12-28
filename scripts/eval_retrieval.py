@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Compare Qwen3-Embedding-4B and EmbeddingGemma 2 on FAQ control questions.
+"""Compare retrieval methods on FAQ control questions.
 
-Gold = the FAQ page where the question itself is printed. This is a basic
-retrieval sanity test on one document, not a representative benchmark.
+Methods: PostgreSQL FTS, Qwen3-Embedding-4B, EmbeddingGemma 2, and hybrid
+Reciprocal Rank Fusion (RRF) of all three. Gold = the FAQ page where the
+question itself is printed. This is a small sanity test on one document,
+not a representative benchmark.
 """
 
 from __future__ import annotations
@@ -37,8 +39,7 @@ MODELS = [
 
 
 def model_dir(cache_name: str) -> Path:
-    candidates = sorted((HUB / cache_name / "snapshots").iterdir())
-    for candidate in candidates:
+    for candidate in sorted((HUB / cache_name / "snapshots").iterdir()):
         if (candidate / "config.json").exists():
             return candidate
     raise SystemExit(f"No snapshot with config.json for {cache_name}")
@@ -51,24 +52,23 @@ def encode_queries(model: dict, queries: list[str]) -> np.ndarray:
         input_path = temp_dir / "queries.json"
         output_path = temp_dir / "vectors.npy"
         input_path.write_text(json.dumps(queries, ensure_ascii=False), encoding="utf-8")
-        command = [
-            str(model["python"]),
-            str(ROOT / "scripts" / "_embed_studio.py"),
-            "--input",
-            str(input_path),
-            "--output",
-            str(output_path),
-            "--model-dir",
-            str(directory),
-            "--device",
-            "cuda",
-            "--batch",
-            "8",
-            "--prompt-name",
-            "query",
-        ]
         result = subprocess.run(
-            command,
+            [
+                str(model["python"]),
+                str(ROOT / "scripts" / "_embed_studio.py"),
+                "--input",
+                str(input_path),
+                "--output",
+                str(output_path),
+                "--model-dir",
+                str(directory),
+                "--device",
+                "cuda",
+                "--batch",
+                "8",
+                "--prompt-name",
+                "query",
+            ],
             cwd=str(ROOT),
             capture_output=True,
             text=True,
@@ -87,7 +87,7 @@ def load_embeddings(model_id: str) -> tuple[list[dict], np.ndarray]:
     with psycopg.connect(DSN) as con:
         rows = con.execute(
             """
-            SELECT e.embedding::text, s.source_key, c.page_start, c.text, c.ordinal
+            SELECT e.embedding::text, e.chunk_id, s.source_key, c.page_start, c.ordinal
             FROM chunk_embedding e
             JOIN chunk c ON c.id = e.chunk_id
             JOIN source_file f ON f.id = c.file_id
@@ -98,7 +98,12 @@ def load_embeddings(model_id: str) -> tuple[list[dict], np.ndarray]:
             (model_id,),
         ).fetchall()
     meta = [
-        {"source_key": row[1], "page": row[2], "text": row[3], "ordinal": row[4]}
+        {
+            "chunk_id": str(row[1]),
+            "source_key": row[2],
+            "page": row[3],
+            "ordinal": row[4],
+        }
         for row in rows
     ]
     matrix = np.array(
@@ -108,63 +113,135 @@ def load_embeddings(model_id: str) -> tuple[list[dict], np.ndarray]:
     return meta, matrix
 
 
+def fts_search(con: psycopg.Connection, query: str, limit: int = 50) -> list[dict]:
+    rows = con.execute(
+        """
+        SELECT c.id, s.source_key, c.page_start, c.ordinal,
+               ts_rank_cd(c.tsv, plainto_tsquery('russian', %s) ||
+                                  plainto_tsquery('english', %s)) AS rank
+        FROM chunk c
+        JOIN source_file f ON f.id = c.file_id
+        JOIN source s ON s.id = f.source_id
+        WHERE c.tsv @@ (plainto_tsquery('russian', %s) ||
+                        plainto_tsquery('english', %s))
+        ORDER BY rank DESC
+        LIMIT %s
+        """,
+        (query, query, query, query, limit),
+    ).fetchall()
+    return [
+        {
+            "chunk_id": str(row[0]),
+            "source_key": row[1],
+            "page": row[2],
+            "ordinal": row[3],
+            "score": float(row[4]),
+        }
+        for row in rows
+    ]
+
+
+def dense_rank(meta: list[dict], matrix: np.ndarray, query_vector: np.ndarray) -> list[dict]:
+    scores = matrix @ query_vector
+    order = np.argsort(-scores)
+    return [
+        {**meta[int(index)], "score": float(scores[int(index)])}
+        for index in order
+    ]
+
+
+def rrf_fuse(rankings: list[list[dict]], k: int = 60, limit: int = 50) -> list[dict]:
+    scores: dict[str, float] = {}
+    meta: dict[str, dict] = {}
+    for ranking in rankings:
+        for rank, item in enumerate(ranking[:50], start=1):
+            chunk_id = item["chunk_id"]
+            scores[chunk_id] = scores.get(chunk_id, 0.0) + 1.0 / (k + rank)
+            meta[chunk_id] = item
+    ordered = sorted(scores.items(), key=lambda pair: (-pair[1], pair[0]))[:limit]
+    return [{**meta[chunk_id], "score": score} for chunk_id, score in ordered]
+
+
+def gold_rank(ranking: list[dict], gold: dict) -> int | None:
+    for rank, item in enumerate(ranking, start=1):
+        if item["source_key"] == gold["source_key"] and item["page"] == gold["page"]:
+            return rank
+    return None
+
+
 def main() -> int:
     questions = json.loads(QUESTIONS.read_text(encoding="utf-8"))
     queries = [item["query"] for item in questions]
-    report = {"questions": len(questions), "models": {}}
+    query_vectors: dict[str, np.ndarray] = {}
+    embeddings: dict[str, tuple[list[dict], np.ndarray]] = {}
     for model in MODELS:
-        q = encode_queries(model, queries)
-        meta, matrix = load_embeddings(model["model_id"])
-        if matrix.shape[0] != len(meta):
+        query_vectors[model["model_id"]] = encode_queries(model, queries)
+        embeddings[model["model_id"]] = load_embeddings(model["model_id"])
+        matrix = embeddings[model["model_id"]][1]
+        if matrix.shape[0] != len(embeddings[model["model_id"]][0]):
             raise SystemExit("embedding/meta count mismatch")
-        scores = matrix @ q.T  # normalized embeddings -> cosine similarity
-        results = []
-        hits1 = hits5 = 0
-        mrr = 0.0
+
+    method_results: dict[str, dict] = {
+        "fts": {"hits1": 0, "hits5": 0, "mrr10": 0.0, "per_query": []},
+        "qwen3-embedding-4b": {"hits1": 0, "hits5": 0, "mrr10": 0.0, "per_query": []},
+        "embeddinggemma-2": {"hits1": 0, "hits5": 0, "mrr10": 0.0, "per_query": []},
+        "hybrid-rrf": {"hits1": 0, "hits5": 0, "mrr10": 0.0, "per_query": []},
+    }
+    with psycopg.connect(DSN) as con:
         for index, item in enumerate(questions):
-            order = np.argsort(-scores[:, index])[:10]
-            ranked = [
-                {
-                    "rank": r,
-                    "source_key": meta[j]["source_key"],
-                    "page": meta[j]["page"],
-                    "score": round(float(scores[j, index]), 4),
-                }
-                for r, j in enumerate(order, start=1)
-            ]
-            gold_rank = None
-            for row in ranked:
-                if (
-                    row["source_key"] == item["source_key"]
-                    and row["page"] == item["page"]
-                ):
-                    gold_rank = row["rank"]
-                    break
-            hits1 += gold_rank == 1
-            hits5 += gold_rank is not None and gold_rank <= 5
-            mrr += 1.0 / gold_rank if gold_rank else 0.0
-            results.append(
-                {
-                    "query": item["query"],
-                    "gold": {"source_key": item["source_key"], "page": item["page"]},
-                    "gold_rank": gold_rank,
-                    "top5": ranked[:5],
-                }
-            )
-            print(
-                f"{model['model_id']}: gold_rank={gold_rank} | "
-                f"{item['query'][:55]}"
-            )
-        report["models"][model["model_id"]] = {
-            "hit@1": hits1 / len(questions),
-            "hit@5": hits5 / len(questions),
-            "mrr@10": mrr / len(questions),
-            "results": results,
+            gold = {"source_key": item["source_key"], "page": item["page"]}
+            fts = fts_search(con, item["query"])
+            qwen_meta, qwen_matrix = embeddings["unsloth/Qwen3-Embedding-4B"]
+            gemma_meta, gemma_matrix = embeddings["google/embeddinggemma-2"]
+            qwen = dense_rank(qwen_meta, qwen_matrix, query_vectors["unsloth/Qwen3-Embedding-4B"][index])
+            gemma = dense_rank(gemma_meta, gemma_matrix, query_vectors["google/embeddinggemma-2"][index])
+            hybrid = rrf_fuse([fts, qwen, gemma])
+            rankings = {
+                "fts": fts,
+                "qwen3-embedding-4b": qwen,
+                "embeddinggemma-2": gemma,
+                "hybrid-rrf": hybrid,
+            }
+            for method, ranking in rankings.items():
+                rank = gold_rank(ranking[:10], gold)
+                result = method_results[method]
+                result["hits1"] += rank == 1
+                result["hits5"] += rank is not None and rank <= 5
+                result["mrr10"] += 1.0 / rank if rank else 0.0
+                result["per_query"].append(
+                    {
+                        "query": item["query"],
+                        "gold": gold,
+                        "gold_rank": rank,
+                        "top5": [
+                            {
+                                "rank": position,
+                                "source_key": row["source_key"],
+                                "page": row["page"],
+                                "score": round(row["score"], 4),
+                            }
+                            for position, row in enumerate(ranking[:5], start=1)
+                        ],
+                    }
+                )
+                print(f"{method:22} rank={rank} | {item['query'][:55]}")
+    summary = {}
+    for method, result in method_results.items():
+        summary[method] = {
+            "hit@1": result["hits1"] / len(questions),
+            "hit@5": result["hits5"] / len(questions),
+            "mrr@10": result["mrr10"] / len(questions),
+            "per_query": result["per_query"],
         }
         print(
-            f"SUMMARY {model['model_id']}: hit@1={hits1}/{len(questions)} "
-            f"hit@5={hits5}/{len(questions)} MRR={mrr/len(questions):.3f}"
+            f"SUMMARY {method}: hit@1={result['hits1']}/{len(questions)} "
+            f"hit@5={result['hits5']}/{len(questions)} MRR={result['mrr10']/len(questions):.3f}"
         )
+    report = {
+        "questions": len(questions),
+        "note": "Gold page = page where the FAQ question is printed; small sanity test on one document.",
+        "methods": summary,
+    }
     OUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print("saved", OUT)
     return 0
