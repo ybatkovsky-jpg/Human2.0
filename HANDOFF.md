@@ -1,9 +1,10 @@
 # HANDOFF: «Человечество 2.0» — новая сессия
 
 **Дата среза:** 28.12.2026 (Asia/Vladivostok).
-**Последний коммит на момент описания:** `91b6e0e` (код, миграция, тесты,
-CI, отчёты и документация сессии); этот `HANDOFF.md` добавлен следующим
-коммитом. Перед началом: `git pull`, `git log --oneline -5`.
+**Последний коммит на момент описания:** `33c24d1` (расширение корпуса,
+автоматическая верификация, retrieval v2, тесты, миграция 0003); этот
+`HANDOFF.md` добавлен следующим коммитом. Перед началом: `git pull`,
+`git log --oneline -5`.
 
 ## 1. Что это за проект
 
@@ -14,8 +15,10 @@ Python-конвейер, локальные модели. Основные до�
 - [README.md](README.md) — стартовая карта;
 - [GENERAL_PLAN.md](GENERAL_PLAN.md) — генплан (этапы 0–8, 25 разделов);
 - [docs/stage0-setup.md](docs/stage0-setup.md) — фактическое состояние среды;
-- [docs/decisions.md](docs/decisions.md) — решения владельца D-001…D-010;
+- [docs/decisions.md](docs/decisions.md) — решения владельца D-001…D-011;
 - [docs/data-policy.md](docs/data-policy.md) — политика данных этапов 0–1;
+- [docs/claim-verification.md](docs/claim-verification.md) — методика и
+  ограничения многоступенчатой автоматической проверки claim;
 - [research/her/README.md](research/her/README.md) — исследовательский трек HER;
 - [benchmarks/stage0/README.md](benchmarks/stage0/README.md) — замеры и их ограничения;
 - [registry/README.md](registry/README.md) — реестры гипотез/источников/claims.
@@ -24,28 +27,24 @@ Python-конвейер, локальные модели. Основные до�
 
 ### PostgreSQL + pgvector (нативно, без WSL/Docker)
 
-- **PostgreSQL 16.15**, **pgvector 1.0.0** (pgvector собран из официального
-  исходника v1.0.0 через Visual Studio Build Tools 2022; старт был с
-  conda-forge 0.8.6, расширение обновлено `ALTER EXTENSION vector UPDATE`).
-- Portable-окружение: `%LOCALAPPDATA%\Human2.0\runtime\pg`, данные:
-  `%LOCALAPPDATA%\Human2.0\pgdata`, порт **55432**, база **human2**,
+- **PostgreSQL 16.15**, **pgvector 1.0.0**, порт **55432**, база **human2**,
   пользователь `postgres`, `trust` только для localhost.
+- Portable-окружение: `%LOCALAPPDATA%\Human2.0\runtime\pg`, данные:
+  `%LOCALAPPDATA%\Human2.0\pgdata`.
 - DSN: `postgresql://postgres@127.0.0.1:55432/human2`.
 - Управление: `python scripts/pg_local.py status|start|stop|init|url`.
 - Применены миграции:
-  - `infra/migrations/0001_init.sql` — таблицы `source`, `source_file`, `chunk`,
-    `chunk_embedding`, `run`, `claim`, `evidence_span`, `review`; `tsv`
-    (russian + english) с GIN-индексом;
-  - `infra/migrations/0002_claim_dedup.sql` — `claim.text_sha256` (уникальный
-    SHA-256 нормализованного текста claim) и уникальность `evidence_span` по
-    `(claim_id, chunk_id, quote_sha256, relation)`. Это делает повторное
-    извлечение идемпотентным; существующие 4 claim получили отпечатки.
+  - `0001_init.sql` — `source`, `source_file`, `chunk`, `chunk_embedding`,
+    `run`, `claim`, `evidence_span`, `review`; FTS (russian + english);
+  - `0002_claim_dedup.sql` — `claim.text_sha256` (уникальный SHA-256
+    нормализованного текста claim) и уникальность `evidence_span` по
+    `(claim_id, chunk_id, quote_sha256, relation)`;
+  - `0003_automated_checks.sql` — таблица `automated_check` и представление
+    `automated_check_latest` для автоматических проверок (отдельно от
+    `review` и `verified`).
 - pgvector-колонка `embedding vector` без фиксированной размерности; ANN-индекс
-  (HNSW/IVFFlat) пока не создан — при 483 чанках используется точный поиск.
-- Аутентификация trust — только для локального этапа; наружу не открывать.
-- В этой сессии при старте был устаревший `postmaster.pid` от аварийного
-  завершения; помог прямой `pg_ctl stop/start` (после остановки pid очищается).
-  Сервер на момент среза запущен.
+  пока не создан (678 чанков, точный поиск).
+- Аутентификация trust — только локальный этап; наружу не открывать.
 
 ### Локальная генеративная модель
 
@@ -53,166 +52,193 @@ Python-конвейер, локальные модели. Основные до�
   квант **UD-Q4_K_XL**, файл:
   `C:\DS_Harness\models\unsloth__gemma-4-26B-A4B-it-qat-GGUF\gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf`
   (13,27 ГБ; рядом `mmproj-F16.gguf` 1,11 ГБ и MTP 0,43 ГБ).
-- Это **не 31B**: реально доступная модель — 26B-A4B QAT; зафиксировано в D-009.
-- Запуск/остановка (из PowerShell):
+- Это **не 31B**: фактическая модель — 26B-A4B QAT (D-009).
+- Запуск/остановка:
   `& C:\DS_Harness\local-model.ps1 status|start <gguf> 162304|stop`.
-- Сервер: `http://127.0.0.1:8888`, `GET /api/health` (без ключа),
-  `GET /v1/models` и `POST /v1/chat/completions` требуют Bearer-ключ
-  (`sk-unsloth-…`), который `local-model.ps1` пишет в
-  `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml`. **Ключ не выводить
-  в чат/репозиторий**; скрипт иногда печатает его в консоль при запуске —
-  не копировать этот вывод в логи и чат.
-- 28.12.2026 Gemma запущена с `context_length=162304`; `/api/health` — 200,
-  `/v1/models` с ключом — 200, smoke-запрос — 200. Порт 8888 не должен быть
-  занят UI-backend Unsloth Studio одновременно.
-- Прошлые замеры владельца (не дублировать): `C:\DS_Harness\LONGCTX_RESULTS.md`,
-  `COMPARE.md`, `LOCAL_AI.md`. В старых логах `~\.unsloth\studio\logs` могут
-  быть API-ключи — не копировать.
+  Порт 8888; `/api/health` без ключа, `/v1/models` и `/v1/chat/completions`
+  требуют Bearer-ключ из `%USERPROFILE%\.dsh\profiles\desktop\cordis.patch.yml`.
+  **Ключ не выводить в чат/репозиторий**; вывод `local-model.ps1` может
+  содержать ключ — редактируйте/не копируйте его в логи и чат.
+- На момент среза Gemma запущена с `context_length=162304`; `/api/health` 200.
+- Прошлые замеры владельца: `C:\DS_Harness\LONGCTX_RESULTS.md`, `COMPARE.md`,
+  `LOCAL_AI.md` (не дублировать). В старых логах Unsloth могут быть ключи.
 
 ### Корпус и БД (фактические числа на 28.12.2026, после сессии)
 
-- **10 источников, 10 файлов, 483 чанка** из 10 локальных PDF Фреско
-  (FAQ 2012, «Будущее и за его пределами» 2011, «Проектирование будущего» 2007,
-  главы 1–7 «Всё лучшее, что не купишь за деньги» 2002).
-- Все 10 — русские PDF; права **`unknown`**, использование только локальное
-  исследовательское; полные тексты в БД и на сетевой шаре, **не в Git**.
-  Публичные метаданные — `registry/library_sources.csv` (без внутренних путей).
-  Локальный манифест путей: `%LOCALAPPDATA%\Human2.0\fresco_manifest.json`
-  (содержит UNC-путь, не коммитить).
-- Эмбеддинги (обе модели — для всех 483 чанков):
-  - `unsloth/Qwen3-Embedding-4B` — **483 × 2560**;
-  - `google/embeddinggemma-2` — **483 × 768** (Apache-2.0, D-010).
-- **`claim`: 486, `evidence_span`: 487, `review`: 0.** Все claim —
-  `candidate`, `confidence=U`, `verified=false`; все evidence — `verified=false`.
-  У одного claim два evidence. Из 486 claim: 4 — ранний прогон v0.1, 17 —
-  прогоны v0.2 (3 FAQ + 14 из прерванного полного), 465 — принятые кандидаты
-  v0.3 (394 полный + 69 офлайн-перепроверка + 2 retry батча 61).
-- `run`: 8 записей — 5 completed `claim_extraction`, 1 failed (прерванный
-  v0.2-прогон из-за парсера), 2 completed `claim_extraction_revalidation`.
-- Проверено: 487/487 evidence-срезов `chunk.text[char_start:char_end]` после
-  нормализации совпадают с цитатой; `quote_sha256` совпадают; дублей claim
-  и evidence нет; `review` пуст.
-- Пользовательский корпус — пока только Фреско. **Нет** EPUB/HTML/DOCX/сканов,
-  английских и независимых источников, gold-набора, dev/test split.
+- **23 источника, 23 файла, 678 чанков** из 23 локальных PDF Фреско:
+  3 книги (FAQ 2012, «Будущее и за его пределами» 2011, «Проектирование
+  будущего» 2007) + **20 глав** «Всё лучшее, что не купишь за деньги» (2002).
+  В прошлой сессии было 10 PDF/483 чанка; в этой добавлены главы 8–20
+  (13 файлов, 195 чанков). Локальный манифест:
+  `%LOCALAPPDATA%\Human2.0\fresco_manifest.json` (23 записи, UNC-пути, не
+  коммитить); публичные метаданные — `registry/library_sources.csv` (23 строки).
+- `scripts/check_corpus.py`: `manifest_entries=23, db_sources=23,
+  unregistered_files=0, problems=0`.
+- Все 23 — русские PDF; права **`unknown`**, только локальное
+  исследовательское использование; полные тексты в БД и на сетевом шаре, не в Git.
+- **D-011:** владелец выбрал включать в корпус только 23 PDF Фреско. Другие
+  коллекции на том же шаре (Маркс — 3 тома, Ленин — 58 томов, СТАЛИН —
+  18 томов, коллекция о Сталине — 401 файл смешанных форматов, FB2 «Лагом»)
+  **не включаются** без отдельного решения.
+- Эмбеддинги (для всех 678 чанков):
+  - `unsloth/Qwen3-Embedding-4B` — **678 × 2560**;
+  - `google/embeddinggemma-2` — **678 × 768** (Apache-2.0, D-010).
+- **`claim`: 676, `evidence_span`: 678, `review`: 0, `verified`: 0.**
+  Все claim — `candidate`, `confidence=U`; все evidence — `verified=false`.
+  Из 676 claim: 4 — v0.1, 17 — ранние v0.2, 465 — v0.3 по исходным 10 PDF,
+  190 — новые главы 8–20 (итого 4+17+465+190=676).
+- **`automated_check`: 678 строк на каждый из 3 этапов** (2034 строки);
+  `automated_check_latest` — последние записи. Итог автоматики:
+  - deterministic: `ok` 678;
+  - entailment: `entails` 666, `unclear` 11, `contradicts` 1;
+  - adversarial: `not_refuted` 675, `insufficient` 2, `refuted` 1;
+  - `auto_supported` **657**, `auto_supported_flagged` **9**,
+    `auto_unclear` **11**, `auto_contradicted` **1**.
+  Это **не человеческое ревью**; записи `review`/`verified` не менялись.
+- `run`: 10 записей — 6 completed `claim_extraction`, 1 failed (прерванный
+  v0.2-прогон), 2 completed `claim_extraction_revalidation`, 1 completed
+  `automated_claim_verification`.
+- Нет EPUB/HTML/DOCX/сканов, английских и независимых источников, gold-набора
+  (кроме чернового v2), dev/test split вне пилота.
 
 ### Реализованные скрипты (корень: `C:\DSH\Human2.0`)
 
-- `scripts/doctor.py` — проверка среды (stdlib; `py -3.13 scripts/doctor.py`).
-- `scripts/pg_local.py` — запуск/остановка portable PostgreSQL.
-- `scripts/backup_local.py` — **простая незашифрованная** копия репозитория на
-  диск (`--target`, `--label`), SHA-256 манифест, исключает `.venv*`,
+- `scripts/doctor.py`, `scripts/pg_local.py`, `scripts/db_migrate.py`,
+  `scripts/ingest_pdf.py`, `scripts/embed_chunks.py` + `_embed_studio.py`,
+  `scripts/bench_stage0.py`, `scripts/search_chunks.py`.
+- `scripts/backup_local.py` — простая незашифрованная копия репозитория с
+  SHA-256; `--with-db` добавляет `pg_dump --format=custom`, проверку
+  `pg_restore --list` и SHA-256 дампа в `manifest.json`; исключает `.venv*`,
   `data/`, `library/`, `models/`, `backups/`, `*.log`, `*.tmp`.
-  Новое: **`--with-db`** запускает `pg_dump --format=custom --no-owner
-  --no-privileges`, проверяет дамп `pg_restore --list` и пишет его SHA-256/метаданные
-  в `manifest.json`; README.txt в целевом каталоге дополняется командой restore.
-- `scripts/db_migrate.py` — применить миграции (`0002` уже применена).
-- `scripts/ingest_pdf.py --manifest <json>` — извлечение PDF (pypdf).
-- `scripts/embed_chunks.py` + `_embed_studio.py` — эмбеддинги.
-- `scripts/bench_stage0.py` — мини-бенчмарк Gemma на страницах из БД.
-- `scripts/eval_retrieval.py` — сравнение FTS / dense / hybrid RRF.
-- `scripts/search_chunks.py --query ... --top N` — гибридный поиск FTS +
-  Qwen + EmbeddingGemma (RRF k=60).
 - **`scripts/extract_claims.py`** — идемпотентный пакетный экстрактор
-  (промпт `claim_extract_v0.3`): батчи по 8 чанков, повторяемый
-  `--source-key`, `--max-pages`, `--limit-chunks`, `--chunk-id`, `--batch-size`,
-  `--max-tokens`, `--commit`, `--label`. Коммитит каждый батч отдельно, пишет
-  отчёт после каждого батча, обновляет `run.metrics`; rejected-кандидаты и
-  причины — в отчёте. Валидатор:
-  - строгая проверка дословной цитаты с нормализацией пробелов/PDF-переносов;
-  - смещения `char_start/char_end` указывают в исходный `chunk.text`;
-  - `ref` — подсказка: при ошибке модели кандидат принимается, только если
-    цитата однозначно встречается в одном чанке батча (`ref_match=quote_unique`),
-    иначе отклоняется как неоднозначная/отсутствующая;
-  - терпимость к реальным JSON-сбоям Gemma: верхнеуровневый массив,
-    неэкранированные переносы/табы внутри строк, опечатка ключа `"ref=NN,`;
-  - `confidence` модели → только `model_confidence`, запись всегда `U`,
-    `verified=false`, `status=candidate`.
-- **`scripts/revalidate_claim_report.py <report.json> --label ... [--commit]`** —
-  офлайн-перепроверка сохранённого `raw_response` без вызова модели;
-  использует ту же валидацию и дедупликацию. Так восстановлены 69 кандидатов
-  после улучшения парсера.
+  (промпт `claim_extract_v0.3`): батчи, `--source-key`, `--chunk-id`,
+  `--max-pages`, `--limit-chunks`, `--batch-size`, `--max-tokens`, `--commit`,
+  `--label`; коммит после каждого батча, отчёт после каждого батча,
+  `run.metrics`, rejected-логи. Валидатор: точная цитата с нормализацией
+  PDF-переносов, смещения в исходный `chunk.text`, `confidence` модели только
+  как `model_confidence`, запись всегда `confidence=U`, `verified=false`,
+  `status=candidate`. Терпит JSON-массив верхнего уровня, «сырые» переносы
+  внутри строк и опечатку `"ref=NN,`; `ref` — подсказка, при ошибке
+  принимает только однозначную привязку по цитате (`ref_match=quote_unique`).
+- **`scripts/revalidate_claim_report.py <report.json> [--commit]`** —
+  офлайн-перепроверка сохранённого `raw_response` без модели.
+- **`scripts/verify_claims.py`** — многоступенчатая автоматическая проверка:
+  `--stages deterministic entailment adversarial`, батчи, `--claim-id`,
+  `--limit`, `--commit`, `--reuse-existing`, `--label`. Пишет только в
+  `automated_check` + `run` (kind `automated_claim_verification`), НИКОГДА в
+  `review` / `verified` / `claim.status`; формирует `auto_*` и флаги.
+  Детали — `docs/claim-verification.md`.
 - **`scripts/review_claims.py list|show|record`** — человеческая очередь
-  ревью: `list --limit`, `show <uuid>` (цитаты + проверка среза),
-  `record <claim-uuid> --reviewer "Имя" --verdict supported|contradicted|unclear|rejected
-  --notes ... --verify-evidence <evidence-uuid>`. Пишет `review`, меняет
-  `claim.status`; `supported` требует хотя бы одного явно проверенного
-  evidence (`verified=true`, `verifier=имя`). Модель этот скрипт не вызывает.
+  ревью. `record <claim-uuid> --reviewer "Имя" --verdict supported|contradicted|unclear|rejected
+  --notes "..." --verify-evidence <evidence-uuid>`; `supported` требует хотя
+  бы одного явно проверенного evidence. Только человек должен запускать
+  `record`.
+- **`scripts/eval_retrieval.py` (v1)** — прежняя оценка на 10 дословных
+  вопросах FAQ (FTS/Qwen/Gemma/hybrid); `encode_queries(..., device="cuda")`
+  теперь принимает device.
+- **`scripts/eval_retrieval_v2.py`** — усложнённая оценка: перефразировки,
+  мультидокументные вопросы, abstention (порог по dev), LLM-реранкер
+  (Gemma переоценивает top-15 гибридных RRF-кандидатов); `--query-cache`,
+  `--cache-only`, `--embed-device cpu|cuda`, `--no-rerank`, `--rerank-top`.
+  Набор — `benchmarks/stage0/retrieval_queries_v2.json` (30 вопросов, 15/15
+  dev/test), отчёт — `retrieval_v2_comparison.json`.
+- **`scripts/check_corpus.py`** — сверка манифеста с БД по SHA-256 и поиск
+  неучтённых файлов в указанных папках.
 - `scripts/import_her_registry.py`, `validate_registry.py`,
-  `check_her_reproducibility.py` — HER/реестры.
-- Тесты: `tests/stage0/` (33 теста; 6 DB-интеграционных пропускаются без
-  `H2_RUN_DB_TESTS=1`). CI:
-  - `.github/workflows/her-ci.yml` — HER + реестры;
-  - `.github/workflows/stage0-ci.yml` — compileall stage0 + unit-тесты
-    (`requirements-stage0.txt`).
-- Артефакты claim-экстракции в Git (без полных текстов):
-  `benchmarks/stage0/claim_extraction_v02_faq_committed_{1,2}.json` (доказательство
-  идемпотентности), `claim_extraction_v03_full_committed.json`,
-  `claim_extraction_v03_full_revalidated.json`,
-  `claim_extraction_v03_retry_batch61_revalidated.json`. Прерванный v0.2-отчёт
-  не коммитился; его `run` помечен `failed` в БД.
+  `check_her_reproducibility.py`.
+- Тесты: `tests/stage0/` — **48 тестов**, 6 DB-интеграционных пропускаются без
+  `H2_RUN_DB_TESTS=1`; при включённом env все 48 проходят. CI:
+  `.github/workflows/her-ci.yml`, `.github/workflows/stage0-ci.yml`
+  (compileall + unit-тесты).
+- Артефакты в Git:
+  - `benchmarks/stage0/claim_extraction_v03_ch08_20_committed.json`;
+  - `benchmarks/stage0/claim_verification_v1_full.json`;
+  - `benchmarks/stage0/retrieval_queries_v2.json`,
+    `benchmarks/stage0/retrieval_v2_comparison.json`;
+  - прежние `claim_extraction_v03_full_committed.json`,
+    `claim_extraction_v03_full_revalidated.json`,
+    `claim_extraction_v03_retry_batch61_revalidated.json`,
+    `claim_extraction_v02_faq_committed_{1,2}.json`.
+  Полные тексты в отчёты не пишутся (только claim/цитаты/ids/метрики).
 
 ### Окружения Python
 
 - `C:\DSH\Human2.0\.venv\Scripts\python.exe` — проектное окружение
   (Python 3.13.15, pypdf 7.4.2, psycopg 3.3.11, numpy 2.5.5, httpx 0.29.0).
-  Использовать для `scripts/*.py` stage0.
-- `C:\DSH\Human2.0\.venv-gemma\Scripts\python.exe` — для EmbeddingGemma 2
+- `C:\DSH\Human2.0\.venv-gemma\Scripts\python.exe` — EmbeddingGemma 2
   (sentence-transformers 6.3.0, transformers 5.27.1, torch 2.10.0+cu130).
 - `C:\DSH\Human2.0\research\her\.venv\Scripts\python.exe` — HER (numpy 2.3.5,
   scipy 1.17.0; тесты 25/25).
-- Studio Python (Qwen3-Embedding-4B): `%USERPROFILE%\.unsloth\studio\unsloth_studio\Scripts\python.exe`.
+- Studio Python (Qwen3-Embedding-4B):
+  `%USERPROFILE%\.unsloth\studio\unsloth_studio\Scripts\python.exe`.
 - `.venv`, `.venv-*`, модели, полные тексты, `data/` — вне Git.
+- Для GPU-кодирования запросов v2 нужно **остановить Gemma** (24 ГБ VRAM):
+  `eval_retrieval_v2.py --cache-only --embed-device cuda`, затем поднять Gemma
+  и запускать оценку с `--query-cache data/retrieval_v2_query_vectors.json`.
+  CPU-кодирование Qwen3-Embedding-4B слишком медленное (>10 мин на 30 запросов).
 
 ## 3. Решения и ограничения (не переспрашивать без нужды)
 
 - Этапы 0–1 и потолок бюджета **$350** подтверждены; **API на этапах 0–1 — $0**
   до отдельного решения (D-003).
 - Юрисдикция — **Россия** (D-004). Лицензии: код **Apache-2.0**, собственные
-  тексты **CC BY 4.0**, третьи материалы исключены (D-005; LICENSE/LICENSE-docs/NOTICE).
+  тексты **CC BY 4.0**, третьи материалы исключены (D-005).
 - Политика данных этапа 0–1: только открытые/публичные материалы и локальная
-  библиотека с зафиксированными правами; **без персональных данных, коммерческой
-  тайны, данных клиентов/сотрудников**. Работа только локально. **Облачные API
-  для текстов и выгрузка библиотеки в облако запрещены**; DeepSeek/ChatGPT можно
-  использовать только для обсуждения кода/методологии без текстов библиотеки и
-  чувствительных данных. Полные тексты третьих лиц — вне Git.
-- Резервные копии этапов 0–1 — **без шифрования**, по прямому решению владельца
-  (D-007): пароль забывается, приоритет — простая копия. Не предлагать шифрование
-  заново без запроса.
-- Внешний HDD **4 ТБ + док-станция** куплены/заказаны, но ещё не забраны из
-  магазина. Временно используется внешний диск 500 ГБ (`D:`, USB, есть личные
-  файлы). Offsite-копия пока не выбрана.
-- WSL/BIOS SVM не нужны: выбран нативный Windows-путь (D-008).
-- Админ-прав в текущей оболочке нет; всё поставлено в пользовательский каталог.
+  библиотека с зафиксированными правами; без персональных данных, коммерческой
+  тайны, данных клиентов/сотрудников. Работа только локально. Облачные API для
+  текстов и выгрузка библиотеки в облако запрещены; DeepSeek/ChatGPT — только
+  для обсуждения кода/методологии без текстов и чувствительных данных. Полные
+  тексты третьих лиц — вне Git.
+- Резервные копии этапов 0–1 — **без шифрования** (D-007). Не предлагать
+  шифрование заново без запроса.
+- Внешний HDD 4 ТБ + док-станция ещё не забраны; временно используется диск
+  `D:` 500 ГБ (есть личные файлы). Offsite-провайдер не выбран.
+- WSL/BIOS SVM не нужны (D-008). Админ-прав нет; всё в пользовательском каталоге.
+- **D-011:** корпус — только 23 PDF Фреско; Маркс/Ленин/Сталин/коллекция о
+  Сталине/FB2 «Лагом» не включать без нового решения.
 - Не коммитить: `source.local_path`/UNC-пути, API-ключи, полные тексты,
-  `.venv*`, модели, дампы БД. В логах Unsloth могут быть ключи.
+  `.venv*`, модели, дампы БД, вывод `local-model.ps1` с ключом.
 
 ## 4. Замеры и честные выводы
 
-- Gemma 26B на 10 PDF Фреско (baseline, не оценка качества):
-  - ~32K-профиль: 22 554 токена промпта, 293 ответа, 13,4 с;
-  - длинный профиль: 155 963 токена промпта из 162 304, 382 ответа, 110,1 с;
-  - формально 5/5 и 10/10 ссылок указывают на существующие страницы, но ручная
-    сверка показала: часть тезисов на этих страницах не подтверждается.
-- Retrieval на 10 дословных вопросах FAQ (gold = страница с вопросом):
-  FTS hit@1 9/10, MRR 0.900; Qwen hit@1 2/10, hit@5 8/10, MRR 0.403;
-  EmbeddingGemma 2 hit@1 5/10, hit@5 6/10, MRR 0.560; Hybrid RRF hit@1 10/10,
-  hit@5 10/10, MRR 1.000. Тест лёгкий: вопросы дословно повторяют заголовки
-  FAQ; нужны перефразированные вопросы, независимые документы и reranker.
-- Извлечение claim (v0.3, 483 чанка, 61 батч):
-  - первый полный прогон: 395 принято, 107 отклонено, 394 новых claim,
-    1 переиспользован, 395 evidence; 192 329 prompt-токенов / 36 959 completion;
-  - офлайн-перепроверка сохранённого отчёта: 464 принято, 45 отклонено, из них
-    69 новых claim/evidence (остальные 395 — дедуплицированы);
-  - retry батча 61: после узкой починки `"ref=59,` два кандидата приняты;
-  - итог: 486 claim / 487 evidence; 0 review, 0 verified, все `U`.
-- Идемпотентность на реальной БД: повторный коммит 4 чанков FAQ дал
-  0 новых строк (4 reused, 4 duplicate evidence). Первый коммит — 3 новых
-  claim, 1 reused, 3 новых evidence, 1 duplicate.
-- Ограничения: дедупликация claim — по точному нормализованному тексту, не
-  семантическая; модель иногда пересказывает цитаты (отклоняются), путает
-  нумерацию `ref` (спасает только однозначная привязка по цитате) и
-  формулирует один тезис по-разному. 486 кандидатов — черновик для ревью,
-  не доказательная база.
+- Исходный baseline Gemma 26B на 10 PDF (32K/162K) и прежний retrieval на 10
+  дословных FAQ-вопросах — в `benchmarks/stage0/README.md` (исторические
+  разделы; после расширения корпуса до 678 чанков это уже не текущий срез).
+- Извлечение claim v0.3 по исходным 483 чанкам: 395 принято / 107 отклонено;
+  офлайн-перепроверка добавила 69, retry батча 61 — 2. Новые главы 8–20
+  (195 чанков, 25 батчей): 191 принят / 22 отклонено; 190 новых claim,
+  191 evidence. Итог БД: **676 claim / 678 evidence**, все `candidate/U/unverified`.
+- Автоматическая верификация 678 связок (`verify_claims.py`, 43 батча):
+  - deterministic: 678/678 `ok`;
+  - entailment: 666 entails, 11 unclear, 1 contradicts;
+  - adversarial: 675 not_refuted, 2 insufficient, 1 refuted;
+  - итог: `auto_supported` 657, `auto_supported_flagged` 9,
+    `auto_unclear` 11, `auto_contradicted` 1;
+  - 611 269 prompt / 53 641 completion токенов; отчёт
+    `benchmarks/stage0/claim_verification_v1_full.json`.
+  - Найдены реальные дефекты: потеря отрицания («могут» вместо «не могут»),
+    потеря ограничения области («в более благополучных районах»), обрыв
+    контекста/местоимения. Флаги чисел/универсалий эвристичны и дают часть
+    ложных срабатываний (например, «50–100» vs «пятьдесят–сто»).
+  - **Ограничение:** экстрактор и верификатор — одна модель Gemma (разные
+    промпты); это автоматический прескрининг, не независимая проверка и не
+    доказательство истинности claim о мире.
+- Retrieval v2 (30 AI-составленных вопросов: 10 перефразировок, 10
+  мультидокументных, 10 без ответа; 15 dev / 15 test; gold требует ручной
+  проверки):
+  - test (n=5 на тип): FTS paraphrase hit@1/hit@5 = 0/0; Qwen 0.2/0.4;
+    Gemma 0.2/0.4; hybrid RRF 0.4/0.4 (MRR 0.4); hybrid+LLM reranker 0.2/0.2
+    (MRR 0.222);
+  - multi-doc all@5 = 0 у всех; recall@5: Qwen 0.3, Gemma 0.2, RRF 0.2,
+    reranker 0.4;
+  - unanswerable (порог по dev): hybrid RRF false_answer 0.8 / answered_rate
+    0.8; Qwen 0.2/1.0; Gemma 0.2/0.9; reranker **0.0/0.9** (AUROC 1.0 на
+    5+5, но выборка крошечная);
+  - LLM-реранкер — Gemma, не Qwen3-Reranker-0.6B; он улучшил abstention и
+    recall@5 мультидокументных, но ухудшил top-5 перефразировок. Нужны
+    ручная проверка gold, увеличение выборки и специализированный reranker.
+- Полные обзоры/метрики: `benchmarks/stage0/README.md`,
+  `docs/claim-verification.md`, `docs/stage0-setup.md`.
 
 ## 5. Как продолжить (команды)
 
@@ -221,15 +247,20 @@ Set-Location C:\DSH\Human2.0
 $py = '.\.venv\Scripts\python.exe'
 & $py scripts\pg_local.py status
 & py -3.13 scripts\doctor.py
-# Gemma (если сервер остановлен; не копировать вывод с ключом в чат):
-& C:\DS_Harness\local-model.ps1 status
-# Извлечение claim (пример: все источники, 8 чанков на батч):
-& $py scripts\extract_claims.py --batch-size 8 --commit --label claim_extraction_v03_full_committed
-# Перепроверка сохранённого отчёта без модели:
-& $py scripts\revalidate_claim_report.py benchmarks\stage0\<report>.json --label <...>_revalidated --commit
-# Человеческое ревью:
+& C:\DS_Harness\local-model.ps1 status   # не копировать ключ из вывода
+# Проверка полноты корпуса:
+& $py scripts\check_corpus.py
+# Экстракция новых claim (пример: главы 8-20; существующие источники можно не указывать):
+& $py scripts\extract_claims.py --source-key fresco-best-money-2002-ch08 --commit --label <метка>
+# Автоматическая многоступенчатая проверка:
+& $py scripts\verify_claims.py --batch-size 16 --commit --label claim_verification_v1_full
+# Ручное ревью (только человек):
 & $py scripts\review_claims.py list --limit 20
 & $py scripts\review_claims.py show <claim-uuid>
+# Retrieval v2 (сначала остановить Gemma для GPU-векторов!):
+& $py scripts\eval_retrieval_v2.py --cache-only --embed-device cuda --query-cache data\retrieval_v2_query_vectors.json
+# поднять Gemma; затем:
+& $py scripts\eval_retrieval_v2.py --query-cache data\retrieval_v2_query_vectors.json --rerank-top 15
 # Тесты:
 $env:H2_RUN_DB_TESTS='1'
 & $py -m unittest discover -s tests -p "test_*.py" -q
@@ -244,85 +275,87 @@ $env:PYTHONIOENCODING='utf-8'
 @'
 import psycopg
 with psycopg.connect("postgresql://postgres@127.0.0.1:55432/human2") as con:
-    print(con.execute("select count(*) from chunk").fetchone(),
-          con.execute("select model_id,count(*) from chunk_embedding group by 1").fetchall(),
-          con.execute("select count(*) from claim").fetchone(),
-          con.execute("select count(*) from evidence_span").fetchone(),
-          con.execute("select count(*) from review").fetchone())
+    for table in ("source","chunk","chunk_embedding","claim","evidence_span","review","automated_check","run"):
+        print(table, con.execute(f"select count(*) from {table}").fetchone()[0])
+    print("verified", con.execute("select count(*) from evidence_span where verified").fetchone()[0])
 '@ | & .\.venv\Scripts\python.exe -
 ```
 
 Типичные грабли:
 
-- не запускать `psql -c` с кириллицей из PowerShell; использовать
-  `PYTHONIOENCODING=utf-8` и Python/psycopg;
-- Studio UI-backend и `local-model.ps1` не должны одновременно занимать порт 8888;
-- PowerShell-хук ECC иногда блокирует запуск portable-утилит по имени
-  (`micromamba`, `nmake`, `local-model.ps1`) и некоторые команды
-  удаления/перенаправления; безопасные операции выполнялись через python/subprocess
-  или отдельные явные вызовы; не отключать хуки без нужды;
-- при кодировке/CRLF Git предупреждает про LF→CRLF — это нормально;
-- в DSH-песочнице `.venv`-Python может не иметь прав записи вне рабочей папки
-  (например, в `%LOCALAPPDATA%` или на `D:`), поэтому `pg_local.py` из него
-  может не стартовать PostgreSQL, а `backup_local.py` — не иметь доступа к `D:`.
-  В этой сессии PostgreSQL запускался через PowerShell `pg_ctl`, а бэкап — через
-  системный `py -3.13` (у него права были); перед повторением проверьте `pg_isready`
-  и путь вывода.
+- не запускать `psql -c` с кириллицей из PowerShell; использовать `PYTHONIOENCODING=utf-8`
+  и Python/psycopg;
+- Studio UI-backend и `local-model.ps1` не должны одновременно занимать 8888;
+- при `pg_local.py start` после аварийного завершения может остаться устаревший
+  `postmaster.pid`; помогает прямой `pg_ctl stop`, затем `start`;
+- при работе Gemma на GPU свободно ~5,5 ГБ VRAM: для Qwen3-Embedding-4B /
+  EmbeddingGemma 2 останавливайте Gemma; CPU-вариант Qwen3-Embedding-4B очень
+  медленный (для 30 запросов >10 мин);
+- PowerShell-хук ECC иногда блокирует portable-утилиты/удаление команд;
+  безопасные операции выполняются через Python/subprocess или явные вызовы;
+- в DSH-песочнице `.venv`-Python может не писать вне рабочей папки
+  (`%LOCALAPPDATA%`, `D:`); бэкап в этой сессии делался системным `py -3.13`,
+  PostgreSQL запускался через PowerShell `pg_ctl`; перед повторением проверьте права;
+- LF→CRLF предупреждения Git — нормально.
 
 ## 6. Бэкапы и восстановление
 
-- `D:\Human2.0-backup\snapshots\2026-12-28_stage0_initial` — 295 файлов,
-  4 209 682 байта (первый снимок, тест восстановления PASS).
-- `D:\Human2.0-backup\snapshots\2026-12-28_handoff` — 401 файл,
-  4 538 507 байт (снимок до сессии).
-- `D:\Human2.0-backup\snapshots\2026-12-28_claims_ready` — снимок этой сессии
-  после коммита `91b6e0e`: **451 файл, 6 572 749 байт** + `human2.dump`
-  (**4 918 597 байт**, SHA-256 `627dd0623de4f3ef6755aa7b2faef1eebc8ed96a643183296dda6ea0d0f1cf99`,
-  `pg_dump (PostgreSQL) 16.15`, custom format, проверен `pg_restore --list`).
-  **Тест восстановления:** дамп развёрнут во временную БД — source 10,
-  source_file 10, chunk 483, chunk_embedding 966, claim 486, evidence_span 487,
-  review 0, run 8, schema_migrations 2; vector 1.0.0; временная БД удалена.
-- В конце сессии (после коммита этого HANDOFF) снимается финальный снимок
-  `D:\Human2.0-backup\snapshots\2026-12-28_claims_ready_final` с `--with-db`
-  (репозиторий + human2.dump; точные размеры — в его `manifest.json`).
-- Команда нового снимка:
+- `2026-12-28_stage0_initial` — 295 файлов, 4 209 682 байта (первый снимок).
+- `2026-12-28_handoff` — 401 файл, 4 538 507 байт.
+- `2026-12-28_claims_ready` — 451 файл, 6 572 749 байт + `human2.dump`
+  4 918 597 байт; дамп проверен `pg_restore --list` и развёрнут во временную БД
+  (тогда: 10 источников/483 чанка/486 claim/487 evidence/8 run — совпало).
+- `2026-12-28_claims_ready_final` — 456 файлов, 6 600 503 байт + `human2.dump`
+  4 918 597 байт (SHA-256 `79ba07ed…`), снимок до расширения корпуса.
+- **Новый финальный снимок этой сессии:** `2026-12-28_corpus23_verified_final`
+  — создаётся после коммита HANDOFF: репозиторий (включая эту сессию) +
+  `human2.dump` (23 источника/678 чанков/676 claim/678 evidence/2034 automated_check);
+  точные размеры/SHA-256 — в
+  `D:\Human2.0-backup\snapshots\2026-12-28_corpus23_verified_final\manifest.json`.
+- Все бэкапы — обычные незашифрованные папки (D-007). Команда:
   `py -3.13 scripts\backup_local.py --target D:\Human2.0-backup --label <метка> --with-db`.
-  Бэкапы **без шифрования** (D-007). Offsite-копия пока не выбрана; внешний
-  HDD 4 ТБ ещё не забран.
+  Offsite-провайдер не выбран; внешний HDD 4 ТБ ещё не забран.
 
 ## 7. Приоритеты следующей сессии
 
-1. **Ручное ревью 486 кандидатов claim (таблица `review` пуста).**
-   Использовать `scripts/review_claims.py list/show/record`; проверять
-   соответствие claim ↔ цитата ↔ страница источника. `supported` требует
-   явно проверенного evidence; ИИ-проверка не выдаётся за независимую
-   человеческую. Можно начать с первых 4 claim v0.1 и случайной выборки.
-2. **Усложнить retrieval-оценку:** перефразированные вопросы, вопросы по
-   нескольким документам, abstention/отказ при отсутствии ответа; при
-   возможности — reranker (например, Qwen3-Reranker-0.6B, ещё не скачан).
-3. **Расширить корпус:** форматы EPUB/HTML/DOCX/сканы (сейчас только pypdf;
-   Docling/Tesseract не установлены), английские и независимые источники;
-   проверить права (у всех текущих источников `unknown`), вести реестр.
-   Без независимых источников HER/Фреско нельзя считать доказательной базой.
-4. **Качество кандидатов:** рассмотреть семантическую дедупликацию/кластеризацию
-   близких формулировок (сейчас дедупликация только по точному тексту),
-   ручной/выборочный аудит точности claim-цитата и только после ревью —
-   карточки `registry/claims/CLM-*.yaml`.
-5. **Этап 1:** 100 документов; dev/test split до baseline; gold-набор;
-   цитатный валидатор на всё; тест восстановления; 0 сфабрикованных цитат
-   в релизе. Сейчас 10 PDF, 483 чанка, 486 непроверенных claim.
-6. **Инфраструктура:** получить 4-ТБ HDD + док-станцию; выбрать offsite.
-   CI stage0 добавлен, но на GitHub ещё не прогонялся (нужен push).
+1. **Ручное ревью 676 кандидатов (review=0, verified=false).** Начать с
+   автоматической очереди: `auto_contradicted` 1 → `auto_unclear` 11 →
+   `auto_supported_flagged` 9 → выборка из `auto_supported` 657. Использовать
+   `scripts/review_claims.py list/show/record`; автоматический вердикт — только
+   подсказка, не человеческое подтверждение. `supported` требует проверенного
+   evidence.
+2. **Довести retrieval v2:** человеком проверить 30 gold-пар и метки
+   answerable; увеличить набор (больше перефразировок/мультидок/негативов);
+   заменить LLM-реранкер Gemma на специализированный cross-encoder
+   (Qwen3-Reranker-0.6B не скачан) и сравнить; улучшить FTS (текущий
+   `plainto_tsquery` с AND-семантикой даёт 0 на перефразировках); отдельно
+   оценить abstention-порог на большей выборке.
+3. **Независимые источники и форматы:** сейчас только 23 русских PDF Фреско
+   (D-011). Нужны английские/независимые/альтернативные источники, EPUB/HTML/
+   DOCX/сканы и OCR; права у всех текущих источников `unknown` — проверить.
+4. **Этап 1:** 100 документов; dev/test split до baseline; gold-набор;
+   цитатный валидатор на всё; тест восстановления; 0 сфабрикованных цитат в
+   релизе. Сейчас 23 PDF, 678 чанков, 676 непроверенных claim.
+5. **Качество:** рассмотреть семантическую дедупликацию близких формулировок
+   (сейчас только точный текст); независимую вторую модель для верификации;
+   ручной аудит выборки.
+6. **Инфраструктура:** получить 4-ТБ HDD + док-станцию; выбрать offsite; CI
+   stage0 и HER на GitHub уже проходили для предыдущего push; после нового
+   push проверить Actions.
 7. **Юридическая памятка** (права на переводы/издание Фреско, TDM, лицензии)
    остаётся этапом 0; персональные/коммерческие данные не заводить.
 
 ## 8. Где искать факты
 
-- Решения и границы: `docs/decisions.md`, `docs/data-policy.md`, ADR.
+- Решения и границы: `docs/decisions.md` (D-001…D-011), `docs/data-policy.md`, ADR.
 - Числа и замеры: `benchmarks/stage0/README.md`, `docs/stage0-setup.md`.
-- Схема БД: `infra/migrations/0001_init.sql`, `0002_claim_dedup.sql`.
-- Код: `scripts/` (особенно `extract_claims.py`, `revalidate_claim_report.py`,
-  `review_claims.py`, `backup_local.py`).
+- Автоматическая верификация: `docs/claim-verification.md`, таблица
+  `automated_check`, `benchmarks/stage0/claim_verification_v1_full.json`.
+- Схема БД: `infra/migrations/0001_init.sql`, `0002_claim_dedup.sql`,
+  `0003_automated_checks.sql`.
+- Код: `scripts/` (особенно `extract_claims.py`, `verify_claims.py`,
+  `review_claims.py`, `revalidate_claim_report.py`, `eval_retrieval_v2.py`,
+  `check_corpus.py`, `backup_local.py`).
 - HER: `research/her/` (v1.0-alpha, синтетический прототип; не считать
   доказательством; см. ADR-0001).
 - Внешние прошлые замеры владельца: `C:\DS_Harness\LONGCTX_RESULTS.md`,
