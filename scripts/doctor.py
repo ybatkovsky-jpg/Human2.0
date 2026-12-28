@@ -65,8 +65,8 @@ def check_windows() -> None:
         elif flag.lower() == "false":
             add(
                 "virtualization_firmware",
-                "FAIL",
-                "VirtualizationFirmwareEnabled=False — включите SVM/Virtualization в BIOS",
+                "INFO",
+                "VirtualizationFirmwareEnabled=False — нужно только для WSL2/Docker, не для выбранного нативного пути",
             )
         else:
             add("virtualization_firmware", "WARN", f"unexpected output: {value!r}")
@@ -84,7 +84,7 @@ def check_windows() -> None:
         if lines:
             add("wsl_distro", "OK", f"distros: {', '.join(lines)}")
         else:
-            add("wsl_distro", "WARN", "WSL distro not found (install Ubuntu after enabling SVM)")
+            add("wsl_distro", "INFO", "WSL distro not found (WSL не используется на выбранном пути)")
     except Exception as exc:
         add("wsl_distro", "WARN", f"WSL check failed: {exc}")
 
@@ -148,6 +148,31 @@ def main() -> int:
             add("gpu", "WARN", f"nvidia-smi failed: {exc}")
     else:
         add("gpu", "WARN", "nvidia-smi not found")
+
+    pg_bin = None
+    if os.name == "nt":
+        pg_bin = (
+            Path(os.environ.get("LOCALAPPDATA", ""))
+            / "Human2.0"
+            / "runtime"
+            / "pg"
+            / "Library"
+            / "bin"
+        )
+    if pg_bin and (pg_bin / "pg_isready.exe").exists():
+        try:
+            process = run(
+                [str(pg_bin / "pg_isready.exe"), "-h", "127.0.0.1", "-p", "55432", "-U", "postgres"]
+            )
+            add(
+                "postgres_portable",
+                "OK" if process.returncode == 0 else "WARN",
+                f"127.0.0.1:55432 (rc={process.returncode})",
+            )
+        except Exception as exc:
+            add("postgres_portable", "WARN", str(exc))
+    else:
+        add("postgres_portable", "INFO", "portable PostgreSQL not found; see docs/stage0-setup.md")
 
     for tool, importance in [
         ("git", "WARN"),
