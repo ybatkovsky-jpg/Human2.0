@@ -1,0 +1,8 @@
+country,year,life_expectancy_years,estimated
+Japan,2023,84.1,True
+Sweden,2023,83.2,False
+Norway,2023,83,False
+Denmark,2023,81.7,False
+Finland,2023,81.6,False
+Germany,2023,80.9,False
+United States,2023,78.4,False

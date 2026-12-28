@@ -1,0 +1,5 @@
+scenario,monthly_balance
+baseline,-3000000
+productivity -20%,-8400000
+employment -10 pp,-7500000
+productivity +25%,3750000
