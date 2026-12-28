@@ -6,6 +6,10 @@ no encryption, no network. Excludes local virtual environments and caches.
 
 Example:
     python scripts/backup_local.py --target D:\\Human2.0-backup --label 2026-12-28_stage0_initial
+    python scripts/backup_local.py --target D:\\Human2.0-backup --label 2026-12-28_claims --with-db
+
+--with-db additionally runs pg_dump (custom format) for the local human2
+database and verifies the archive with pg_restore --list.
 """
 
 from __future__ import annotations
@@ -13,7 +17,9 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import shutil
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -22,6 +28,10 @@ ROOT = Path(__file__).resolve().parents[1]
 EXCLUDED_DIRS = {
     ".venv",
     "venv",
+    "data",
+    "library",
+    "models",
+    "backups",
     "__pycache__",
     ".pytest_cache",
     ".mypy_cache",
@@ -29,7 +39,7 @@ EXCLUDED_DIRS = {
     ".ipynb_checkpoints",
     "node_modules",
 }
-EXCLUDED_SUFFIXES = {".pyc", ".pyo"}
+EXCLUDED_SUFFIXES = {".pyc", ".pyo", ".log", ".tmp"}
 EXCLUDED_NAMES = {"Thumbs.db", ".DS_Store"}
 
 
@@ -60,10 +70,95 @@ def collect_files(root: Path) -> list[Path]:
     )
 
 
+def pg_binary(name: str) -> Path:
+    if os.name == "nt":
+        base = Path(os.environ.get("LOCALAPPDATA", Path.home())) / "Human2.0"
+    else:
+        base = Path(os.environ.get("H2_PG_BASE", Path.home() / ".local" / "share" / "human2"))
+    bindir = Path(os.environ.get("H2_PG_BIN", str(base / "runtime" / "pg" / "Library" / "bin")))
+    path = bindir / (name + ".exe" if os.name == "nt" else name)
+    if not path.exists():
+        raise SystemExit(f"PostgreSQL tool not found: {path}")
+    return path
+
+
+def dump_database(snapshot: Path) -> dict:
+    """Create a plain pg_dump custom-format archive and verify it with pg_restore --list."""
+    pg_dump = pg_binary("pg_dump")
+    pg_restore = pg_binary("pg_restore")
+    port = os.environ.get("H2_PGPORT", "55432")
+    database = os.environ.get("H2_PGDATABASE", "human2")
+    user = os.environ.get("H2_PGUSER", "postgres")
+    dump_path = snapshot / f"{database}.dump"
+    command = [
+        str(pg_dump),
+        "--format=custom",
+        "--no-owner",
+        "--no-privileges",
+        "--file",
+        str(dump_path),
+        "--host",
+        "127.0.0.1",
+        "--port",
+        port,
+        "--username",
+        user,
+        "--dbname",
+        database,
+    ]
+    result = subprocess.run(
+        command,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=1800,
+    )
+    if result.returncode != 0:
+        raise SystemExit(
+            f"pg_dump failed ({result.returncode}): {(result.stderr or result.stdout)[-2000:]}"
+        )
+    check = subprocess.run(
+        [str(pg_restore), "--list", str(dump_path)],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300,
+    )
+    if check.returncode != 0 or not check.stdout.strip():
+        raise SystemExit(
+            f"pg_restore --list failed ({check.returncode}): {(check.stderr or check.stdout)[-2000:]}"
+        )
+    version = subprocess.run(
+        [str(pg_dump), "--version"],
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=60,
+    ).stdout.strip()
+    return {
+        "file": dump_path.name,
+        "format": "pg_dump custom (pg_restore)",
+        "database": database,
+        "bytes": dump_path.stat().st_size,
+        "sha256": sha256(dump_path),
+        "tool": version,
+        "verified_with": "pg_restore --list",
+        "encrypted": False,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--target", required=True, help="backup base directory, outside the repo")
     parser.add_argument("--label", default=None, help="snapshot label (default: UTC timestamp)")
+    parser.add_argument(
+        "--with-db",
+        action="store_true",
+        help="also dump the local PostgreSQL database with pg_dump (custom format)",
+    )
     args = parser.parse_args()
 
     target = Path(args.target).expanduser().resolve()
@@ -102,6 +197,13 @@ def main() -> int:
         manifest[relative.as_posix()] = src_hash
         total_bytes += dst.stat().st_size
 
+    database = dump_database(snapshot) if args.with_db else None
+    if database:
+        print(
+            f"Database dump: {database['file']} ({database['bytes']} bytes, "
+            f"SHA-256 {database['sha256'][:16]}…) — verified with pg_restore --list"
+        )
+
     (snapshot / "manifest.json").write_text(
         json.dumps(
             {
@@ -113,6 +215,7 @@ def main() -> int:
                 "total_bytes": total_bytes,
                 "encrypted": False,
                 "excluded_dirs": sorted(EXCLUDED_DIRS),
+                "database": database,
                 "sha256": manifest,
             },
             ensure_ascii=False,
@@ -127,15 +230,24 @@ def main() -> int:
     )
 
     readme = target / "README.txt"
+    db_note = (
+        "\nЕсли в снимке есть файл human2.dump — это незашифрованный дамп PostgreSQL\n"
+        "(pg_dump, custom format). Проверка: pg_restore --list human2.dump.\n"
+        "Восстановление БД: pg_restore --clean --if-exists --no-owner --no-privileges "
+        "-h 127.0.0.1 -p 55432 -U postgres -d human2 human2.dump\n"
+    )
+    base_note = (
+        "Резервные копии Human2.0 — обычные незашифрованные папки.\n"
+        "Открываются Проводником Windows; пароль не нужен.\n"
+        "Выберите папку snapshots\\<дата>\\repo — внутри копия репозитория.\n"
+        "manifest.json и SHA256SUMS.txt — список файлов и контрольные суммы.\n"
+        "Восстановление: скопировать папку repo в новое место.\n"
+    )
     if not readme.exists():
-        readme.write_text(
-            "Резервные копии Human2.0 — обычные незашифрованные папки.\n"
-            "Открываются Проводником Windows; пароль не нужен.\n"
-            "Выберите папку snapshots\\<дата>\\repo — внутри копия репозитория.\n"
-            "manifest.json и SHA256SUMS.txt — список файлов и контрольные суммы.\n"
-            "Восстановление: скопировать папку repo в новое место.\n",
-            encoding="utf-8",
-        )
+        readme.write_text(base_note + (db_note if args.with_db else ""), encoding="utf-8")
+    elif args.with_db and "pg_restore" not in readme.read_text(encoding="utf-8", errors="ignore"):
+        with readme.open("a", encoding="utf-8") as handle:
+            handle.write(db_note)
 
     print(f"Snapshot: {snapshot}")
     print(f"Files: {len(files)}, bytes: {total_bytes}, encrypted: no")

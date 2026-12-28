@@ -1,0 +1,148 @@
+{
+  "timestamp_utc": "2026-12-28T09:18:39.379533+00:00",
+  "model": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL",
+  "prompt_version": "claim_extract_v0.2",
+  "params": {
+    "source_keys": [
+      "fresco-faq-2012"
+    ],
+    "max_pages": 2,
+    "limit_chunks": 4,
+    "batch_size": 4,
+    "max_tokens": 4096
+  },
+  "status": "completed",
+  "committed": true,
+  "run_id": "97f0c836-eb6e-4e2e-9c9b-643d1f226cee",
+  "chunks": 4,
+  "batches_total": 1,
+  "counts": {
+    "accepted": 4,
+    "rejected": 0,
+    "inserted_claims": 3,
+    "reused_claims": 1,
+    "inserted_evidence": 3,
+    "duplicate_evidence": 1,
+    "batches_done": 1
+  },
+  "reject_reasons": {},
+  "accepted": [
+    {
+      "batch": 1,
+      "ref": 1,
+      "source_key": "fresco-faq-2012",
+      "chunk_id": "b0fc9977-983d-49b1-aff9-cf8e275618f3",
+      "page": 1,
+      "ordinal": 0,
+      "claim": "Проект Венера — это организация, предлагающая план действий для социальных преобразований.",
+      "quote": "Проект Венера — это организация, которая предлагает реальный план действий для социальных преобразований",
+      "claim_type": "fact",
+      "confidence": "U",
+      "model_confidence": "A",
+      "quote_sha256": "688320353b42aef26da876f2fba2b131b4bedf37afb5100f99538b93995b1087",
+      "claim_text_sha256": "fbbe326f1407bf69bfedf0f9b610af01c84cc5eb0669284215f2eaa4bf247588",
+      "char_start": 175,
+      "char_end": 280,
+      "normalized_char_start": 170,
+      "claim_id": "b2b78358-bd79-4490-a5fd-913767f52fa0",
+      "claim_status": "inserted",
+      "evidence_status": "inserted"
+    },
+    {
+      "batch": 1,
+      "ref": 2,
+      "source_key": "fresco-faq-2012",
+      "chunk_id": "9e98a600-8fdc-4238-98ad-580765b58737",
+      "page": 1,
+      "ordinal": 1,
+      "claim": "В основе концепции лежат 75 лет исследовательских и экспериментальных работ Жака Фреско.",
+      "quote": "в ее основе лежат 75 лет исследовательских и экспериментальных работ, проделанных Жаком Фреско",
+      "claim_type": "fact",
+      "confidence": "U",
+      "model_confidence": "A",
+      "quote_sha256": "f3b0103db250ff9015b3f0e08f85895d86bb279aad200453b091a140f8f7ba94",
+      "claim_text_sha256": "bcead872c7522d2da41bfca8a4a772f2d941ca6465abb21ca9449c2657454358",
+      "char_start": 53,
+      "char_end": 148,
+      "normalized_char_start": 53,
+      "claim_id": "ec0a4a26-95d2-4c8b-90b2-63762e72dd46",
+      "claim_status": "inserted",
+      "evidence_status": "inserted"
+    },
+    {
+      "batch": 1,
+      "ref": 3,
+      "source_key": "fresco-faq-2012",
+      "chunk_id": "c6bf452e-d50f-475f-a1ff-f6de79fef42a",
+      "page": 2,
+      "ordinal": 2,
+      "claim": "Земля все еще богата ресурсами.",
+      "quote": "Земля все еще богата ресурсами.",
+      "claim_type": "fact",
+      "confidence": "U",
+      "model_confidence": "A",
+      "quote_sha256": "ecac2300cd268a431216ca20a4334b054d269846a4e8da74bc15a005f029e215",
+      "claim_text_sha256": "ecac2300cd268a431216ca20a4334b054d269846a4e8da74bc15a005f029e215",
+      "char_start": 365,
+      "char_end": 396,
+      "normalized_char_start": 357,
+      "claim_id": "82f2553c-8c65-4118-893f-d13873428fb8",
+      "claim_status": "reused",
+      "evidence_status": "duplicate"
+    },
+    {
+      "batch": 1,
+      "ref": 4,
+      "source_key": "fresco-faq-2012",
+      "chunk_id": "18187c12-6b98-49ca-b996-bc71d75ce04e",
+      "page": 2,
+      "ordinal": 3,
+      "claim": "В ресурсо-ориентированной экономике товары и услуги доступны каждому без использования денег, кредитов или бартера.",
+      "quote": "В такой экономической системе все товары и услуги доступны каждому без использования денег, кредитов, бартера, или какой-либо формы долга или прислуживания.",
+      "claim_type": "theoretical_position",
+      "confidence": "U",
+      "model_confidence": "A",
+      "quote_sha256": "52527d0fe10f29fe36043fc706bf86174d4a271ce1509588ae089827bd54c218",
+      "claim_text_sha256": "5d97e24a320f729a7a2b7119e8f48942706bf66dc0c60bf1280dbfbe233f84f7",
+      "char_start": 355,
+      "char_end": 514,
+      "normalized_char_start": 350,
+      "claim_id": "bf4e5020-8d95-4aa1-a021-63f2cb9818e2",
+      "claim_status": "inserted",
+      "evidence_status": "inserted"
+    }
+  ],
+  "rejected": [],
+  "batches": [
+    {
+      "index": 1,
+      "chunk_ids": [
+        "b0fc9977-983d-49b1-aff9-cf8e275618f3",
+        "9e98a600-8fdc-4238-98ad-580765b58737",
+        "c6bf452e-d50f-475f-a1ff-f6de79fef42a",
+        "18187c12-6b98-49ca-b996-bc71d75ce04e"
+      ],
+      "usage": {
+        "prompt_tokens": 1707,
+        "completion_tokens": 244,
+        "total_tokens": 1951,
+        "prompt_tokens_details": {
+          "cached_tokens": 1706,
+          "audio_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "audio_tokens": 0,
+          "accepted_prediction_tokens": 0,
+          "rejected_prediction_tokens": 0
+        }
+      },
+      "finish_reason": "stop",
+      "accepted": 4,
+      "rejected": 0,
+      "elapsed_s": 3.12,
+      "raw_response": "{\"claims\":[{\"ref\":1,\"claim\":\"Проект Венера — это организация, предлагающая план действий для социальных преобразований.\",\"quote\":\"Проект Венера — это организация, которая предлагает реальный план действий для социальных преобразований\",\"claim_type\":\"fact\",\"confidence\":\"A\"},{\"ref\":2,\"claim\":\"В основе концепции лежат 75 лет исследовательских и экспериментальных работ Жака Фреско.\",\"quote\":\"в ее основе лежат 75 лет исследовательских и экспериментальных работ, проделанных Жаком Фреско\",\"claim_type\":\"fact\",\"confidence\":\"A\"},{\"ref\":3,\"claim\":\"Земля все еще богата ресурсами.\",\"quote\":\"Земля все еще богата ресурсами.\",\"claim_type\":\"fact\",\"confidence\":\"A\"},{\"ref\":4,\"claim\":\"В ресурсо-ориентированной экономике товары и услуги доступны каждому без использования денег, кредитов или бартера.\",\"quote\":\"В такой экономической системе все товары и услуги доступны каждому без использования денег, кредитов, бартера, или какой-либо формы долга или прислуживания.\",\"claim_type\":\"theoretical_position\",\"confidence\":\"A\"}]}"
+    }
+  ],
+  "finished_at_utc": "2026-12-28T09:18:43.216793+00:00"
+}

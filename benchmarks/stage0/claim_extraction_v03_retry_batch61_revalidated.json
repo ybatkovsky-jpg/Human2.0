@@ -1,0 +1,118 @@
+{
+  "timestamp_utc": "2026-12-28T09:33:14.576838+00:00",
+  "validator_version": "revalidate_claim_report_v1",
+  "source_report": "benchmarks/stage0/claim_extraction_v03_retry_batch61.json",
+  "source_report_timestamp_utc": "2026-12-28T09:32:19.692145+00:00",
+  "model": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL",
+  "prompt_version": "claim_extract_v0.3",
+  "status": "completed",
+  "committed": true,
+  "run_id": "9456033e-9e21-439b-a0b1-a1fa8bffa9be",
+  "chunks": 3,
+  "batches_total": 1,
+  "counts": {
+    "accepted": 2,
+    "rejected": 4,
+    "inserted_claims": 2,
+    "reused_claims": 0,
+    "inserted_evidence": 2,
+    "duplicate_evidence": 0,
+    "batches_done": 1
+  },
+  "reject_reasons": {
+    "invalid ref": 4
+  },
+  "accepted": [
+    {
+      "batch": 1,
+      "ref": 3,
+      "model_ref": 59,
+      "ref_match": "quote_unique",
+      "source_key": "fresco-future-beyond-2011",
+      "chunk_id": "7c3d4be7-0f06-4303-ac03-e866a27f8c89",
+      "page": 27,
+      "ordinal": 59,
+      "claim": "Проект «Венера» не призывает к уничтожению существующей системы свободного предпринимательства.",
+      "quote": "Проект «Венера» не призывает к уничтожению существующей системы свободного предпринимательства.",
+      "claim_type": "political_statement",
+      "confidence": "U",
+      "model_confidence": "A",
+      "quote_sha256": "de58a97cd0458e9cfbe48809daf29043156ef3a07e95a0cfd2de3755800cbbbe",
+      "claim_text_sha256": "de58a97cd0458e9cfbe48809daf29043156ef3a07e95a0cfd2de3755800cbbbe",
+      "char_start": 0,
+      "char_end": 96,
+      "normalized_char_start": 0,
+      "claim_id": "db10f769-a27e-4ef4-af83-dd1cfc7d5db9",
+      "claim_status": "inserted",
+      "evidence_status": "inserted"
+    },
+    {
+      "batch": 1,
+      "ref": 3,
+      "model_ref": 59,
+      "ref_match": "quote_unique",
+      "source_key": "fresco-future-beyond-2011",
+      "chunk_id": "7c3d4be7-0f06-4303-ac03-e866a27f8c89",
+      "page": 27,
+      "ordinal": 59,
+      "claim": "Существующая система постепенно эволюционирует в ресурсоориентированную систему всеобщего достояния.",
+      "quote": "Мы считаем, что она постепенно эволюционирует в ресурсоориентированную систему всеобщего достояния.",
+      "claim_type": "hypothesis",
+      "confidence": "U",
+      "model_confidence": "B",
+      "quote_sha256": "579007f3e368643670c4fd581851b2249779988453d8abea4919a6cdb174caaa",
+      "claim_text_sha256": "9112cee83ea0e6f02655e04056421fefc142af1e4850b29021d9ec8a5d707d92",
+      "char_start": 97,
+      "char_end": 198,
+      "normalized_char_start": 96,
+      "claim_id": "b5ccc2de-ba3d-4db1-98fe-8cbf86635ed9",
+      "claim_status": "inserted",
+      "evidence_status": "inserted"
+    }
+  ],
+  "rejected": [
+    {
+      "batch": 1,
+      "model_ref": 57,
+      "reason": "invalid ref",
+      "claim": "Циркулярные города могут развиться от частично кооперативных, денежно-ориентированных сообществ к ресурсоориентированным.",
+      "quote": "Циркулярные города станут частью переходного периода и смогут развиться от частич- но кооперативных, денежно-ориентированных сообществ к ресурсоориентированным."
+    },
+    {
+      "batch": 1,
+      "model_ref": 57,
+      "reason": "invalid ref",
+      "claim": "Уровень развития проекта зависит от финансирования на ранних стадиях и участия людей, разделяющих взгляды проекта.",
+      "quote": "Уровень развития будет зависеть от фи- нансирования на ранних стадиях проек- та, а также от людей, которые разделяют наши взгляды, принимают участие и поддерживают цели и предложения проекта «Венера»."
+    },
+    {
+      "batch": 1,
+      "model_ref": 58,
+      "reason": "invalid ref",
+      "claim": "Новые сообщества могут стать основой для новой цивилизации путем эволюции, а не революции.",
+      "quote": "По мере того, как новые сообщества будут развиваться, становясь все более общепринятыми, они вполне могут стать основой для новой цивилизации, предпо- чтительно путем эволюции, а не революции."
+    },
+    {
+      "batch": 1,
+      "model_ref": 58,
+      "reason": "invalid ref",
+      "claim": "Рост населения, технологические перемены, состояние среды и доступные ресурсы играют первостепенную роль в проектировании будущего.",
+      "quote": "Рост чис- ленности населения, технологические перемены, состояние окружающей среды и доступные ресурсы играют первостепенную роль в проектировании будущего."
+    }
+  ],
+  "batches": [
+    {
+      "index": 1,
+      "chunk_ids": [
+        "05df8f54-556a-4d19-a616-4ed0f5ea5277",
+        "7613aed1-01b0-4d12-bfae-d999a7a0d7ca",
+        "7c3d4be7-0f06-4303-ac03-e866a27f8c89"
+      ],
+      "accepted": 2,
+      "rejected": 4,
+      "new_claims": 2,
+      "new_evidence": 2
+    }
+  ],
+  "finished_at_utc": "2026-12-28T09:33:14.627346+00:00"
+}
