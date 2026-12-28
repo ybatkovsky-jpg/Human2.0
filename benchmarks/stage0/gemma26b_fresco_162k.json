@@ -1,0 +1,91 @@
+{
+  "label": "gemma26b_fresco_162k",
+  "timestamp_utc": "2026-12-28T07:32:12.844110+00:00",
+  "model": "gemma-4-26B-A4B-it-qat-UD-Q4_K_XL",
+  "requested_chars": 510000,
+  "actual_chars": 509812,
+  "pages_included": 208,
+  "sources": [
+    "fresco-best-money-2002-ch01",
+    "fresco-best-money-2002-ch02",
+    "fresco-best-money-2002-ch03",
+    "fresco-best-money-2002-ch04",
+    "fresco-best-money-2002-ch05",
+    "fresco-best-money-2002-ch06",
+    "fresco-best-money-2002-ch07",
+    "fresco-designing-future-2007",
+    "fresco-faq-2012",
+    "fresco-future-beyond-2011"
+  ],
+  "elapsed_seconds": 110.09,
+  "usage": {
+    "prompt_tokens": 155963,
+    "completion_tokens": 382,
+    "total_tokens": 156345,
+    "prompt_tokens_details": {
+      "cached_tokens": 0,
+      "audio_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 0,
+      "audio_tokens": 0,
+      "accepted_prediction_tokens": 0,
+      "rejected_prediction_tokens": 0
+    }
+  },
+  "finish_reason": "stop",
+  "citations": [
+    {
+      "key": "fresco-best-money-2002-ch07",
+      "page": 2,
+      "valid": true
+    },
+    {
+      "key": "fresco-faq-2012",
+      "page": 2,
+      "valid": true
+    },
+    {
+      "key": "fresco-best-money-2002-ch07",
+      "page": 2,
+      "valid": true
+    },
+    {
+      "key": "fresco-faq-2012",
+      "page": 2,
+      "valid": true
+    },
+    {
+      "key": "fresco-best-money-2002-ch07",
+      "page": 10,
+      "valid": true
+    },
+    {
+      "key": "fresco-faq-2012",
+      "page": 12,
+      "valid": true
+    },
+    {
+      "key": "fresco-best-money-2002-ch07",
+      "page": 7,
+      "valid": true
+    },
+    {
+      "key": "fresco-faq-2012",
+      "page": 4,
+      "valid": true
+    },
+    {
+      "key": "fresco-best-money-2002-ch07",
+      "page": 12,
+      "valid": true
+    },
+    {
+      "key": "fresco-faq-2012",
+      "page": 1,
+      "valid": true
+    }
+  ],
+  "citations_invalid": [],
+  "answer": "На основе предоставленных текстов сформулированы следующие тезисы о ресурсо-ориентированной экономике и модели Проекта Венера:\n\n1. Ресурсо-ориентированная экономика предполагает отказ от использования денег, кредитов и бартера в пользу прямого доступа к доступным ресурсам (fresco-best-money-2002-ch07 стр. 2, fresco-faq-2012 стр. 2).\n2. В этой системе все мировые ресурсы — природные, промышленные и синтетические — признаются общим достоянием всего человечества (fresco-best-money-2002-ch07 стр. 2, fresco-faq-2012 стр. 2).\n3. Управление экономикой и распределением ресурсов будет осуществляться с помощью кибернетизированных систем и искусственного интеллекта, которые обеспечивают беспристрастный и рациональный анализ данных (fresco-best-money-2002-ch07 стр. 10, fresco-faq-2012 стр. 12).\n4. Модель предполагает полную автоматизацию производства и услуг, что позволит освободить людей от монотонного и тяжелого труда, предоставляя им время для саморазвития и творчества (fresco-best-money-2002-ch07 стр. 7, fresco-faq-2012 стр. 4).\n5. Экономика будет базироваться на принципах экологической устойчивости и научной методологии, обеспечивая производство товаров в соответствии с несущей способностью планеты (fresco-best-money-2002-ch07 стр. 12, fresco-faq-2012 стр. 1)."
+}
