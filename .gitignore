@@ -1,0 +1,38 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# Local environments and build artifacts
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+node_modules/
+build/
+dist/
+
+# Project data, libraries, model weights and backups live outside Git
+# (see GENERAL_PLAN.md sections 16-17)
+/data/
+/library/
+/models/
+/backups/
+*.gguf
+*.safetensors
+*.pt
+*.pth
+*.onnx
+
+# Local databases, logs and OS junk
+*.sqlite
+*.sqlite3
+*.log
+Thumbs.db
+.DS_Store
