@@ -15,6 +15,7 @@ import platform
 import shutil
 import subprocess
 import sys
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -174,9 +175,22 @@ def main() -> int:
     else:
         add("postgres_portable", "INFO", "portable PostgreSQL not found; see docs/stage0-setup.md")
 
+    unsloth_dir = None
+    if os.name == "nt":
+        unsloth_dir = Path(os.environ.get("LOCALAPPDATA", "")) / "Unsloth Studio"
+    if unsloth_dir and unsloth_dir.exists():
+        try:
+            with urllib.request.urlopen("http://127.0.0.1:8888/api/health", timeout=2) as response:
+                healthy = response.status == 200
+            add("unsloth_studio", "OK" if healthy else "WARN", f"installed; local model API on 8888: {healthy}")
+        except Exception as exc:
+            add("unsloth_studio", "INFO", f"installed; local model API on 8888 not responding ({exc})")
+    else:
+        add("unsloth_studio", "INFO", "Unsloth Studio not found")
+
     for tool, importance in [
         ("git", "WARN"),
-        ("ollama", "WARN"),
+        ("ollama", "INFO"),
         ("psql", "WARN"),
         ("docker", "INFO"),
         ("uv", "WARN"),

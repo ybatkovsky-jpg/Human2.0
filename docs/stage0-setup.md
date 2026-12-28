@@ -55,18 +55,40 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка>
 
 - RTX 3090 24 ГБ видна (`nvidia-smi`); драйвер 616.56.
 - Python 3.13.15, `uv`, Git установлены.
-- Владелец сообщает, что Gemma 31B и Qwen3-эмбеддинги уже есть; на этой
-  машине `ollama` в PATH и стандартных каталогах (`~/.ollama`,
-  `%LOCALAPPDATA%\Programs\Ollama`) пока не найден. Нужно найти рантайм
-  или указать путь к моделям.
+
+### Локальные модели: Unsloth Studio
+
+- Рантайм — **Unsloth Studio** (`%LOCALAPPDATA%\Unsloth Studio`,
+  `%USERPROFILE%\.unsloth\studio`), не Ollama. Скрипт запуска:
+  `C:\DS_Harness\local-model.ps1 start <путь к .gguf> [контекст]`
+  (сервер `127.0.0.1:8888`, логи `C:\DS_Harness\logs`, ключ API — в
+  профиле DSH `cordis.patch.yml`).
+- **Gemma 4 26B-A4B IT QAT**, квант `UD-Q4_K_XL`:
+  `C:\DS_Harness\models\unsloth__gemma-4-26B-A4B-it-qat-GGUF\gemma-4-26B-A4B-it-qat-UD-Q4_K_XL.gguf`
+  — 13,27 ГБ; рядом `mmproj-F16.gguf` (1,11 ГБ) и
+  `MTP__mtp-gemma-4-26B-A4B-it-Q8_0.gguf` (0,43 ГБ).
+- Это **не 31B**, как предполагал ранний план; документация и замеры должны
+  ссылаться на фактическую 26B-A4B QAT. Qwen3.8-27B-GGUF, Qwen4-35B-A3B,
+  MiMo-9B, Qwen3-Embedding-4B и другие модели есть в кэше Hugging Face /
+  `C:\DS_Harness\models`; Gemma Embedding для сравнения ещё не скачивалась.
+- 28.12.2026 Gemma 26B запущена на `context_length=162304`; smoke-запрос
+  (`enable_thinking=false`) вернул `OK`, VRAM ≈18,9 ГБ из 24 ГБ.
+- Прошлые замеры (24.12.2026) уже есть и не требуют повтора:
+  `C:\DS_Harness\LONGCTX_RESULTS.md` — 162304: 146 150 токенов промпта,
+  3/3 «иголки», 78,1 с, VRAM 18,5 ГБ; 198912: 176 812 токенов — 107,1 с;
+  prefill ~3,9k → 1,7k ток/с на глубине 9K → 151K, decode 90–198 ток/с.
+  `C:\DS_Harness\COMPARE.md` — сравнение Gemma 26B (быстрее всех на
+  суммаризации: 143,5 с на 54 дока), Qwen3.8-27B, Qwen4-35B, MiMo.
+  Это тесты на пользовательских задачах/«иголках», а не научная приёмка
+  качества; для этапа 0 ещё нужна проверка на наших экономических текстах.
 
 ## Следующие шаги
 
-1. Найти/запустить Ollama для Windows (или другой локальный рантайм) и
-   проверить `ollama list`; при наличии — поставить EmbeddingGemma для
-   сравнения с Qwen3-эмбеддингами.
-2. Снять замеры Gemma 31B на 32K/64K/128K/162K: VRAM, KV-тип, GPU/CPU-слои,
-   скорость и качество; сравнить 31B и 12B на одних задачах.
+1. Подключить эмбеддинги: Qwen3-Embedding-4B уже есть в кэше Studio;
+   при желании скачать и сравнить EmbeddingGemma.
+2. Провести короткий независимый замер на 2–3 наших экономических текстах
+   (32K и 162K): скорость, память, качество цитирования; прошлые замеры
+   по «иголкам»/коду не считать оценкой качества на нашем корпусе.
 3. Обработать первые 10 документов (PDF/скан/таблицы, русский/английский)
    и проверить извлечение/повторы.
 4. Реализовать схему `work/source/file/chunk/claim/evidence_span/review` в
