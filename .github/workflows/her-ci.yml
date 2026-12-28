@@ -1,0 +1,43 @@
+name: HER CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  her-tests-and-reproducibility:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Install HER dependencies
+        run: python -m pip install -r research/her/requirements.txt
+
+      - name: Run HER unit tests
+        working-directory: research/her
+        run: python -m unittest discover -s tests -q
+
+      - name: Check HER reproducibility
+        run: python scripts/check_her_reproducibility.py
+
+  registry-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Check registry is in sync with HER sources
+        run: python scripts/import_her_registry.py --check
+
+      - name: Validate registry
+        run: python scripts/validate_registry.py
