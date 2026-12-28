@@ -42,7 +42,10 @@ def sha256(path: Path) -> str:
 
 
 def is_excluded(relative: Path) -> bool:
-    if set(relative.parts[:-1]) & EXCLUDED_DIRS:
+    if any(
+        part in EXCLUDED_DIRS or part.startswith(".venv-")
+        for part in relative.parts[:-1]
+    ):
         return True
     if relative.suffix.lower() in EXCLUDED_SUFFIXES:
         return True
