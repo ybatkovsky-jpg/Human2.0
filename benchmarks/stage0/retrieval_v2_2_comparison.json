@@ -2,7 +2,7 @@
   "timestamp_utc": "2026-12-29T06:00:16.338301+00:00",
   "queries_file": "benchmarks/stage0/retrieval_queries_v2_2.json",
   "query_count": 120,
-  "dataset_note": "v2.2: 120 queries (40 paraphrase, 40 multi-document, 40 unanswerable; 60 dev / 60 test). The 60 questions from v2.1 were human-verified by the owner on 28-29.12.2026; the 60 new questions (P21-P40, M21-M40, U21-U40) are AI-drafted and pending human verification.",
+  "dataset_note": "v2.2: 120 queries (40 paraphrase, 40 multi-document, 40 unanswerable; 60 dev / 60 test). The 60 questions from v2.1 were human-verified by the owner on 28-29.12.2026; the 60 new questions (P21-P40, M21-M40, U21-U40) were verified by the owner on 29.12.2026 (three multi-document pairs validated with notes: M32, M33, M36).",
   "methods_evaluated": [
     "fts",
     "fts_or",
@@ -50934,5 +50934,18 @@
         }
       ]
     }
+  },
+  "gold_verified": {
+    "date": "2026-12-29",
+    "by": "owner (chat)",
+    "journal": "benchmarks/stage0/retrieval_gold_review_v2_2.csv",
+    "new_pairs_verified": 60,
+    "gold_changes": [],
+    "caveat_pairs": [
+      "M32",
+      "M33",
+      "M36"
+    ],
+    "note": "No gold pages were changed during v2.2 verification, so metrics are unchanged from the preliminary run."
   }
 }
