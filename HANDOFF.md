@@ -1,9 +1,9 @@
 # HANDOFF: «Человечество 2.0» — новая сессия
 
 **Дата среза:** 28.12.2026 (Asia/Vladivostok).
-**Последний коммит на момент описания:** `299d941` (ручные вердикты
-владельца по 5 claim-случаям); коммит с retrieval v2.1 и этим обновлением —
-следующий. Перед началом: `git pull`, `git log --oneline -5`.
+**Последний коммит на момент описания:** `9f0e4a0` (retrieval v2.1);
+коммит с проверкой gold v2.1 и этим обновлением — следующий. Перед началом:
+`git pull`, `git log --oneline -5`.
 
 ## 1. Что это за проект
 
@@ -111,8 +111,10 @@ Python-конвейер, локальные модели. Основные до�
   v0.2-прогон), 2 completed `claim_extraction_revalidation`, 1 completed
   `automated_claim_verification`.
 - Нет EPUB/HTML/DOCX/сканов, английских и независимых источников;
-  gold-наборы retrieval v2/v2.1 — черновые ИИ-разметки (30 и 60 вопросов),
-  человеком не выверены; dev/test split только внутри этих пилотов.
+  gold-набор v2.1 (60 вопросов) проверен владельцем 28–29.12.2026 (3
+  gold-страницы уточнены — M03/M15/M19; 20 вопросов «без ответа»
+  подтверждены поиском по корпусу); v2 (30 вопросов) — исторический пилот;
+  dev/test split только внутри этих пилотов.
 
 ### Реализованные скрипты (корень: `C:\DSH\Human2.0`)
 
@@ -185,7 +187,8 @@ Python-конвейер, локальные модели. Основные до�
   - `benchmarks/stage0/retrieval_queries_v2.json`,
     `benchmarks/stage0/retrieval_v2_comparison.json`;
   - `benchmarks/stage0/retrieval_queries_v2_1.json`,
-    `benchmarks/stage0/retrieval_v2_1_comparison.json`;
+    `benchmarks/stage0/retrieval_v2_1_comparison.json`,
+    `benchmarks/stage0/retrieval_gold_review.csv` (журнал проверки 60 gold-пар);
   - прежние `claim_extraction_v03_full_committed.json`,
     `claim_extraction_v03_full_revalidated.json`,
     `claim_extraction_v03_retry_batch61_revalidated.json`,
@@ -206,7 +209,7 @@ Python-конвейер, локальные модели. Основные до�
   `data/models/Qwen3-Reranker-0.6B/` (1 191 588 280 байт, вне Git);
   запускается через `.venv-gemma\Scripts\python.exe` (CrossEncoder из
   sentence-transformers 6.3.0, torch 2.10.0+cu130). 900 пар (60×15) на
-  RTX 3090 — 18.3 с. Для прогона на GPU Gemma должна быть остановлена
+  RTX 3090 — 18–19 с. Для прогона на GPU Gemma должна быть остановлена
   (она занимает ~19 из 24 ГБ VRAM).
 - `.venv`, `.venv-*`, модели, полные тексты, `data/` — вне Git.
 - Для GPU-кодирования запросов v2 нужно **остановить Gemma** (24 ГБ VRAM):
@@ -277,29 +280,39 @@ Python-конвейер, локальные модели. Основные до�
   - LLM-реранкер — Gemma, не Qwen3-Reranker-0.6B; он улучшил abstention и
     recall@5 мультидокументных, но ухудшил top-5 перефразировок. Нужны
     ручная проверка gold, увеличение выборки и специализированный reranker.
-- **Retrieval v2.1** (28.12.2026; 60 AI-составленных вопросов: 20
-  перефразировок, 20 мультидокументных, 20 без ответа; 30 dev / 30 test;
-  gold требует ручной проверки):
+- **Retrieval v2.1** (28–29.12.2026; 60 вопросов: 20 перефразировок, 20
+  мультидокументных, 20 без ответа; 30 dev / 30 test):
+  - **gold проверен владельцем в чате 28–29.12.2026**: 31 «ok», 6 «ответ
+    продолжается на следующей странице», 3 исправленных gold (M03 —
+    «Проектирование будущего» 51→54, M15 — FAQ 22→23, M19 — FAQ 19→20),
+    20 вопросов «без ответа» подтверждены поиском по корпусу. Журнал —
+    `benchmarks/stage0/retrieval_gold_review.csv`; оценка пересчитана на
+    исправленном gold;
   - FTS-OR исправляет нулевой recall (test paraphrase hit@1/hit@5 0.1/0.2,
     multi recall@5 0.25), но гибрид RRF-OR проигрывает RRF-AND по hit@1
     (0.2 vs 0.4) и MRR (0.292 vs 0.414) — OR добавляет шум; multi recall@5
-    у OR-гибрида выше (0.35 vs 0.25);
-  - test (n=10 на тип), реранкеры top-15 кандидатов `hybrid_rrf_or`:
+    у OR-гибрида выше (0.40 vs 0.30), all@5 0.1 vs 0.0;
+  - базовые методы на test (n=10 на тип): Qwen3-Embedding-4B hit@1 0.2 /
+    MRR 0.289, multi all@5 0.1 / recall@5 0.35; EmbeddingGemma 2 hit@1 0.3 /
+    MRR 0.325, multi all@5 0.1 / recall@5 0.35; hybrid_rrf_or hit@1 0.2 /
+    MRR 0.292, multi all@5 0.1 / recall@5 0.40;
+  - test, реранкеры top-15 кандидатов `hybrid_rrf_or`:
     - Gemma (LLM, 0–10): paraphrase hit@1 0.3 / hit@5 0.4 / MRR 0.379;
-      multi all@5 0.0 / recall@5 0.30; unanswerable false_answer 0.0,
-      answered 1.0, AUROC 1.00; dev MRR 0.608, multi recall@5 0.60;
+      multi all@5 0.0 / recall@5 0.35; unanswerable false_answer 0.0,
+      answered 1.0, AUROC 1.00; dev MRR 0.608, multi recall@5 0.65;
     - Qwen3-Reranker-0.6B (CrossEncoder, сырые логиты): hit@1 0.2 / hit@5
-      0.4 / MRR 0.324; multi all@5 0.0 / recall@5 0.25; false_answer 0.1,
+      0.4 / MRR 0.324; multi all@5 0.0 / recall@5 0.30; false_answer 0.1,
       answered 1.0, AUROC 0.98; dev MRR 0.633, multi recall@5 0.40;
   - оба реранкера резко улучшают abstention по сравнению с гибридом
     (AUROC 0.57); но у базового RRF верхний балл — ранговая величина, не
     калиброванная уверенность;
-  - скорость: Qwen3-реранкер — 900 пар за 18.3 с (RTX 3090); Gemma-реранкер
+  - скорость: Qwen3-реранкер — 900 пар за 18–19 с (RTX 3090); Gemma-реранкер
     — 60 запросов ~250 с (~4 с/запрос);
-  - ни один метод не нашёл обе gold-страницы мультидокументных вопросов в
-    top-5; Qwen3-реранкер на test потерял recall@5 у M16 и M19, Gemma — у
-    M19; n=10 на тип — пилот, разница в один запрос = 0.1. Нужен больший
-    человеко-проверенный gold-набор и калибровка abstention.
+  - all@5 мультидокументных низкий: 0.0 у FTS и реранкеров, 0.1 у плотных
+    моделей и hybrid_rrf_or (только M19); Qwen3-реранкер на test потерял
+    recall@5 на M16 (0.50→0.00), оба реранкера снизили его на M19
+    (1.00→0.50); n=10 на тип — пилот, разница в один запрос = 0.1. Нужен
+    больший набор и калибровка abstention.
   Отчёт — `benchmarks/stage0/retrieval_v2_1_comparison.json`.
 - Полные обзоры/метрики: `benchmarks/stage0/README.md`,
   `docs/claim-verification.md`, `docs/stage0-setup.md`.
@@ -399,15 +412,15 @@ with psycopg.connect("postgresql://postgres@127.0.0.1:55432/human2") as con:
    `claim_review_shortlist.csv` — исходную пустую таблицу. Использовать
    `scripts/review_claims.py list/show/record`; автоматический вердикт —
    только подсказка. `supported` требует проверенного evidence.
-2. **Retrieval v2.1 (сделано 28.12.2026); следующий шаг — качество gold и
-   выбор реранкера.** Человеком проверить 60 gold-пар и метки answerable
-   (`retrieval_queries_v2_1.json`); увеличить набор (100+ вопросов, больше
-   перефразировок/мультидок/негативов, отдельная категория «частично
-   отвечаемо»); сравнить Gemma и Qwen3-Reranker-0.6B на большем наборе и
-   выбрать; отдельно откалибровать abstention (у RRF верхний балл — не
-   уверенность; порог на dev подобрать с запасом); попробовать OR-семантику
-   FTS как дополнительный канал, а не замену, либо взвешенный RRF; оценить
-   `rerank-top` 10/20 и инструкцию Qwen3-реранкера.
+2. **Retrieval v2.1 (28–29.12.2026): gold проверен владельцем; следующий
+   шаг — увеличить набор и выбрать реранкер.** Увеличить набор до 100+
+   вопросов (больше перефразировок/мультидок/негативов, отдельная категория
+   «частично отвечаемо»); сравнить Gemma и Qwen3-Reranker-0.6B на большем
+   наборе и выбрать; отдельно откалибровать abstention (у RRF верхний балл —
+   не уверенность; порог на dev подобрать с запасом); попробовать
+   OR-семантику FTS как дополнительный канал, а не замену, либо взвешенный
+   RRF; оценить `rerank-top` 10/20 и инструкцию Qwen3-реранкера. Журнал
+   проверки gold — `benchmarks/stage0/retrieval_gold_review.csv`.
 3. **Независимые источники и форматы:** сейчас только 23 русских PDF Фреско
    (D-011). Нужны английские/независимые/альтернативные источники, EPUB/HTML/
    DOCX/сканы и OCR; права у всех текущих источников `unknown` — проверить.
