@@ -1,9 +1,9 @@
 # HANDOFF: «Человечество 2.0» — новая сессия
 
 **Дата среза:** 28.12.2026 (Asia/Vladivostok).
-**Последний коммит на момент описания:** `358f501` (retrieval v2.2 собран и
-оценён); коммит с проверкой новых 60 gold и этим обновлением — следующий.
-Перед началом: `git pull`, `git log --oneline -5`.
+**Последний коммит на момент описания:** `25e60ee` (gold v2.2 проверен);
+коммит с Qwen3-Reranker-8B Q4 GGUF и этим обновлением — следующий. Перед
+началом: `git pull`, `git log --oneline -5`.
 
 ## 1. Что это за проект
 
@@ -162,12 +162,16 @@ Python-конвейер, локальные модели. Основные до�
   dev/test), отчёт — `retrieval_v2_comparison.json`.
 - **`scripts/eval_retrieval_v2_1.py`** — оценка v2.1 на 60 вопросах
   (30 dev / 30 test): FTS-AND и FTS-OR, два плотных поиска, гибрид RRF с
-  AND/OR, два реранкера top-15 — Gemma (LLM, 0–10) и Qwen3-Reranker-0.6B
-  (CrossEncoder, сырые логиты). Флаги: `--reranker gemma|qwen3` (можно
+  AND/OR, реранкеры top-15 — Gemma (LLM, 0–10), Qwen3-Reranker-0.6B
+  (CrossEncoder, сырые логиты) и Qwen3-Reranker-8B Q4_K_M GGUF (через
+  llama.cpp `/v1/rerank`, `relevance_score` 0–1). Флаги: `--reranker
+  gemma|qwen3|qwen3gguf` (можно
   повторять), `--no-rerank`, `--rerank-top 15`, `--query-cache`,
   `--cache-only`, `--embed-device cuda|cpu`, `--qwen3-model-dir`,
-  `--qwen3-python`, `--qwen3-batch`, `--qwen3-max-length`, `--dataset-note`
-  (заголовок отчёта; с v2.2). Набор —
+  `--qwen3-python`, `--qwen3-batch`, `--qwen3-max-length`, `--qwen3-dtype
+  auto|bf16|fp16|fp32`, `--qwen3gguf-url`, `--qwen3gguf-timeout`,
+  `--dataset-note` (заголовок отчёта; с v2.2). Для локальных httpx-запросов
+  используется `trust_env=False`. Набор —
   `benchmarks/stage0/retrieval_queries_v2_1.json`, отчёт —
   `retrieval_v2_1_comparison.json`. Этим же скриптом считается v2.2 через
   `--queries benchmarks/stage0/retrieval_queries_v2_2.json`.
@@ -176,7 +180,8 @@ Python-конвейер, локальные модели. Основные до�
   и возвращает сырые разности логитов для пар (query, chunk).
 - **`scripts/merge_retrieval_v2_1_reports.py`** — сведе́ние отдельных
   отчётов Gemma и Qwen3 в единый comparison; сверяет совпадение базовых
-  метрик и отказывается мерить несопоставимые прогоны.
+  метрик и отказывается мерить несопоставимые прогоны; опционально
+  `--gguf` добавляет метод Qwen3-Reranker-8B Q4 GGUF.
 - **`scripts/check_corpus.py`** — сверка манифеста с БД по SHA-256 и поиск
   неучтённых файлов в указанных папках.
 - `scripts/import_her_registry.py`, `validate_registry.py`,
@@ -194,8 +199,10 @@ Python-конвейер, локальные модели. Основные до�
     `benchmarks/stage0/retrieval_v2_1_comparison.json`,
     `benchmarks/stage0/retrieval_gold_review.csv` (журнал проверки 60 gold-пар);
   - `benchmarks/stage0/retrieval_queries_v2_2.json` (120 вопросов),
-    `benchmarks/stage0/retrieval_v2_2_comparison.json`,
-  `benchmarks/stage0/retrieval_gold_review_v2_2.csv` (120 строк: 60
+    `benchmarks/stage0/retrieval_v2_2_comparison.json` (9 методов, вкл.
+    Qwen3-Reranker-8B Q4 GGUF),
+    `benchmarks/stage0/retrieval_v2_2_qwen3_8b_q4.json` (отдельный прогон GGUF),
+    `benchmarks/stage0/retrieval_gold_review_v2_2.csv` (120 строк: 60
     унаследованных + 60 новых проверено; `pending` нет);
   - прежние `claim_extraction_v03_full_committed.json`,
     `claim_extraction_v03_full_revalidated.json`,
@@ -213,6 +220,15 @@ Python-конвейер, локальные модели. Основные до�
   scipy 1.17.0; тесты 25/25).
 - Studio Python (Qwen3-Embedding-4B):
   `%USERPROFILE%\.unsloth\studio\unsloth_studio\Scripts\python.exe`.
+- **Qwen3-Reranker-8B Q4_K_M GGUF**: `data/models/Qwen3-Reranker-8B-GGUF/
+  Qwen3-Reranker-8B-Q4_K_M.gguf` (4 676 825 344 байт, Apache-2.0, вне Git;
+  конвертация Voodisss сохраняет `cls.output.weight`/`["yes","no"]` —
+  наивные GGUF дают мусорные скоры). Запуск:
+  `C:\DS_Harness\llama-b13665\llama-server.exe -m <gguf> --reranking
+  --pooling rank --embedding --host 127.0.0.1 --port 8089 -ngl 99 -c 4096`;
+  оценщик — `--reranker qwen3gguf --qwen3gguf-url http://127.0.0.1:8089`
+  (POST `/v1/rerank`, `relevance_score` 0–1). Для локальных httpx-запросов
+  используется `trust_env=False`: иначе системный прокси ломает 127.0.0.1.
 - **Qwen3-Reranker-0.6B** (скачан 28.12.2026): локальная модель
   `data/models/Qwen3-Reranker-0.6B/` (1 191 588 280 байт, вне Git);
   запускается через `.venv-gemma\Scripts\python.exe` (CrossEncoder из
@@ -344,8 +360,12 @@ Python-конвейер, локальные модели. Основные до�
       recall@5 0.475; false_answer 0.00, answered 1.00, AUROC 1.000;
     - **Qwen3-Reranker-0.6B**: hit@1 0.40 / hit@5 0.60 / MRR 0.511; multi
       all@5 0.10 / recall@5 0.375; false_answer 0.05, answered 0.975, AUROC 0.983;
+    - **Qwen3-Reranker-8B Q4_K_M (GGUF, llama.cpp)**: hit@1 0.55 / hit@5 0.70 /
+      MRR 0.603; multi all@5 0.15 / recall@5 0.450; false_answer 0.00,
+      answered 0.975 (не отвечен M33), AUROC 0.994;
   - dev (n=20 на тип): Gemma hit@1 0.65 / MRR 0.742 / multi recall@5 0.62;
-    Qwen3 hit@1 0.60 / MRR 0.742 / multi recall@5 0.42; hybrid_rrf_or hit@1 0.50 /
+    Qwen3-0.6B hit@1 0.60 / MRR 0.742 / multi recall@5 0.42; Qwen3-8B Q4
+    hit@1 0.65 / MRR 0.747 / multi recall@5 0.55; hybrid_rrf_or hit@1 0.50 /
     MRR 0.646 / multi recall@5 0.35;
   - **выбор реранкера:** Gemma впереди по качеству на test и
     dev, но при n=20 на тип различия статистически не доказаны (McNemar p=0.625
@@ -353,14 +373,26 @@ Python-конвейер, локальные модели. Основные до�
     multi recall@5 0.000…+0.225). Рекомендация: **Gemma — качество; Qwen3 —
     скорость** (~9× быстрее: вся оценка 493 с vs 55 с на 120 вопросов; 1800
     пар за 35.3 с). Для окончательного подтверждения желателен больший набор;
+  - **обновление после 8B Q4 GGUF:** 8B Q4 обходит Gemma по paraphrase hit@1
+    (0.55 vs 0.50), hit@5 (0.70 vs 0.55) и MRR (0.603 vs 0.547), при нуле
+    false answers и пороге abstention 0.4226; Gemma чуть лучше на multi
+    all@5 (0.20 vs 0.15) и recall@5 (0.475 vs 0.450) и отвечает 40/40 (8B —
+    39/40). Различия не значимы (McNemar p=1.0 для hit@1 и all@5;
+    bootstrap CI MRR (парафразы) −0.006…+0.135, multi recall@5 −0.075…0.000).
+    8B Q4 в ~2.5× быстрее Gemma (вся оценка 200 с vs 493 с), 0.6B — ещё
+    быстрее (55 с). Вывод: основной кандидат — **Qwen3-8B Q4**; Gemma —
+    второй (multi-doc); 0.6B — самый быстрый;
   - **abstention (порог только по dev):** Gemma — порог 5.0 (dev: отвечаемые
     ≥8.0, «без ответа» ≤2.0; test: false_answer 0/20, answered 40/40, AUROC
     1.000); Qwen3 — порог 1.5 (dev: минимум отвечаемых 1.5625, максимум «без
     ответа» 1.4375; test: false_answer 1/20 — U06 про сотрудников The Venus
     Project в 2026 году, скор 2.875; answered 39/40, AUROC 0.983). Шкалы
     моделей несравнимы; при расширении набора/изменении gold пороги нужно
-    пересчитать.
-  Отчёт — `benchmarks/stage0/retrieval_v2_2_comparison.json`.
+    пересчитать. **Qwen3-8B Q4**: порог 0.4226 (0–1); dev отвечаемые ≥0.6069,
+    «без ответа» ≤0.2384; test false_answer 0/20, answered 39/40 (M33, 0.0072),
+    AUROC 0.9938; test «без ответа» max 0.355.
+  Отчёт — `benchmarks/stage0/retrieval_v2_2_comparison.json` (9 методов, вкл.
+  8B Q4 GGUF) и `retrieval_v2_2_qwen3_8b_q4.json`.
 - Полные обзоры/метрики: `benchmarks/stage0/README.md`,
   `docs/claim-verification.md`, `docs/stage0-setup.md`.
 
@@ -397,6 +429,10 @@ $py = '.\.venv\Scripts\python.exe'
 & $py scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker gemma --out benchmarks\stage0\retrieval_v2_2_gemma.json
 & $py scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker qwen3 --out benchmarks\stage0\retrieval_v2_2_qwen3.json
 & $py scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retrieval_v2_2_gemma.json --qwen3 benchmarks\stage0\retrieval_v2_2_qwen3.json --out benchmarks\stage0\retrieval_v2_2_comparison.json
+# Qwen3-Reranker-8B Q4_K_M GGUF: поднять llama-server (порт 8089) и прогнать:
+& 'C:\DS_Harness\llama-b13665\llama-server.exe' -m 'data\models\Qwen3-Reranker-8B-GGUF\Qwen3-Reranker-8B-Q4_K_M.gguf' --reranking --pooling rank --embedding --host 127.0.0.1 --port 8089 -ngl 99 -c 4096
+& $py scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker qwen3gguf --qwen3gguf-url http://127.0.0.1:8089 --out benchmarks\stage0\retrieval_v2_2_qwen3_8b_q4.json
+# (сведение с Gemma/Qwen3-0.6B — см. --gguf в merge-скрипте)
 # Тесты:
 $env:H2_RUN_DB_TESTS='1'
 & $py -m unittest discover -s tests -p "test_*.py" -q
@@ -464,12 +500,16 @@ with psycopg.connect("postgresql://postgres@127.0.0.1:55432/human2") as con:
    `scripts/review_claims.py list/show/record`; автоматический вердикт —
    только подсказка. `supported` требует проверенного evidence.
 2. **Retrieval v2.2 (29.12.2026): 120 вопросов, gold проверен владельцем,
-   оценка и выбор реранкера сделаны.** Зафиксировано: Gemma — качество (test
-   hit@1 0.50, MRR 0.547, multi recall@5 0.475, false_answer 0/20), Qwen3 —
-   скорость (~9× быстрее, test hit@1 0.40, MRR 0.511, multi recall@5 0.375,
-   false_answer 1/20); различия при n=20 на тип статистически не доказаны.
-   Пороги abstention: Gemma 5.0, Qwen3 1.5 (по dev; шкалы несравнимы; при
-   расширении набора пересчитать). Журнал —
+   оценка сделана; добавлен Qwen3-Reranker-8B Q4_K_M GGUF.** Итог по test
+   (n=20 на тип): **Qwen3-8B Q4** — hit@1 0.55, hit@5 0.70, MRR 0.603,
+   multi all@5 0.15 / recall@5 0.450, false_answer 0/20, answered 0.975,
+   AUROC 0.994, порог 0.4226, оценка ~200 с; **Gemma 26B** — hit@1 0.50,
+   MRR 0.547, multi all@5 0.20 / recall@5 0.475, false_answer 0/20, answered
+   1.00, AUROC 1.000, порог 5.0, оценка ~493 с; **Qwen3-0.6B** — hit@1 0.40,
+   MRR 0.511, multi recall@5 0.375, false_answer 1/20, AUROC 0.983, порог 1.5,
+   оценка ~55 с. Различия при n=20 на тип статистически не доказаны
+   (McNemar p=1.0; bootstrap CI включают 0). Основной кандидат — 8B Q4;
+   Gemma — второй (multi-doc), 0.6B — самый быстрый. Журнал —
    `benchmarks/stage0/retrieval_gold_review_v2_2.csv`. Дальше — расширять
    набор (200+), добавлять «частично отвечаемые», оценить `rerank-top` 10/20,
    попробовать OR-семантику FTS как дополнительный канал/взвешенный RRF.

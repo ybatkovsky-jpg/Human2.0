@@ -431,7 +431,10 @@ multi recall@5 0.000…+0.225 (на 20 вопросах одно попадан�
 **Рекомендация:** Gemma — как основной реранкер для качества; Qwen3 — как
 быстрый вариант (1800 пар за 35.3 с, вся оценка 54.7 с против 493.1 с у
 Gemma, т.е. ~9× быстрее), если скорость важнее. Для окончательного
-подтверждения желателен больший набор.
+подтверждения желателен больший набор. После прогона **Qwen3-Reranker-8B
+Q4_K_M GGUF** (следующий подраздел) картина уточняется: 8B Q4 обходит Gemma
+по paraphrase/MRR и быстрее её (~2.5×), оставаясь сопоставимым по
+мультидокументным и abstention.
 
 **Калибровка abstention (сырой скор реранкера; пороги в шкалах моделей
 несравнимы).** Порог выбирался только на dev (максимум balanced accuracy):
@@ -459,3 +462,68 @@ python scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_quer
 python scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker qwen3 --out benchmarks\stage0\retrieval_v2_2_qwen3.json
 python scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retrieval_v2_2_gemma.json --qwen3 benchmarks\stage0\retrieval_v2_2_qwen3.json --out benchmarks\stage0\retrieval_v2_2_comparison.json
 ```
+
+### Qwen3-Reranker-8B Q4_K_M GGUF (llama.cpp): прогон на v2.2
+
+Так как полный 8B в bf16 занимает ~15.3 ГБ, проверена **Q4_K_M GGUF**-версия
+(4 676 825 344 байт, Apache-2.0): `data/models/Qwen3-Reranker-8B-GGUF/
+Qwen3-Reranker-8B-Q4_K_M.gguf` (вне Git). Использована конвертация
+`Voodisss/Qwen3-Reranker-8B-GGUF-llama_cpp`, которая сохраняет
+reranker-специфичные тензоры `cls.output.weight` и метки `["yes","no"]` —
+обычные «наивные» GGUF для Qwen3-Reranker дают мусорные скоры (см.
+llama.cpp #16407). Модель запускается через `llama-server` (build b13665):
+
+```powershell
+llama-server.exe -m data\models\Qwen3-Reranker-8B-GGUF\Qwen3-Reranker-8B-Q4_K_M.gguf `
+  --reranking --pooling rank --embedding --host 127.0.0.1 --port 8089 -ngl 99 -c 4096
+python scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json `
+  --query-cache data\retrieval_v2_2_query_vectors.json --reranker qwen3gguf `
+  --qwen3gguf-url http://127.0.0.1:8089 --out benchmarks\stage0\retrieval_v2_2_qwen3_8b_q4.json
+```
+
+Оценщик отправляет `query` + top-15 `documents` в `/v1/rerank` и берёт
+`relevance_score` (0–1, вероятность; это **не** сырые логиты CrossEncoder —
+порог abstention в этой шкале свой). Для локальных HTTP-запросов httpx
+используется `trust_env=False`: иначе системный прокси ломает обращение к
+127.0.0.1. Результаты на проверенном gold:
+
+- **test (n=20 на тип):** paraphrase hit@1 **0.55**, hit@5 **0.70**, MRR
+  **0.603**; multi all@5 0.15, recall@5 0.45; unanswerable false_answer
+  **0/20**, answered 0.975 (39/40; не отвечен M33, скор 0.0072), AUROC
+  **0.9938**; порог abstention по dev — **0.4226** (на dev отвечаемые
+  ≥ 0.6069, «без ответа» ≤ 0.2384; на test «без ответа» max 0.355).
+- **dev (n=20 на тип):** hit@1 0.65, hit@5 0.90, MRR 0.747, multi all@5
+  0.25, recall@5 0.55.
+- **скорость:** 120 запросов × 15 = 1800 пар; реранкер 190.9 с, вся оценка
+  200.2 с — против 493.1 с у Gemma и 54.7 с у Qwen3-0.6B.
+
+Сравнение реранкеров на test (все — на одном и том же `hybrid_rrf_or` пуле
+top-15; порог abstention у каждого выбран только по dev):
+
+| Реренкер | para hit@1 | hit@5 | MRR@10 | multi all@5 | multi recall@5 | false_answer | answered | AUROC | оценка, с |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Qwen3-Reranker-0.6B (CrossEncoder) | 0.40 | 0.60 | 0.511 | 0.10 | 0.375 | 0.05 | 0.975 | 0.983 | 54.7 |
+| Gemma 4 26B-A4B (LLM-реранкер) | 0.50 | 0.55 | 0.547 | **0.20** | **0.475** | 0.00 | **1.00** | **1.000** | 493.1 |
+| **Qwen3-Reranker-8B Q4_K_M (GGUF)** | **0.55** | **0.70** | **0.603** | 0.15 | 0.450 | 0.00 | 0.975 | 0.994 | **200.2** |
+
+Что это меняет:
+
+- **8B Q4 — лучший по перефразировкам и MRR** (11/20 hit@1 против 10/20 у
+  Gemma и 8/20 у 0.6B; hit@5 14/20 против 11/20; MRR 0.603 против 0.547),
+  при нуле false answers и пороге abstention 0.4226. Он же в ~2.5 раза
+  быстрее Gemma (200 с против 493 с на 120 вопросов).
+- **Gemma остаётся чуть сильнее на мультидокументных** (all@5 4/20 против
+  3/20; recall@5 0.475 против 0.450) и отвечает на все 40/40 отвечаемых
+  вопросов (у 8B пропущен M33); разница — один вопрос из 20.
+- Различия 8B Q4 vs Gemma при n=20 на тип **статистически не доказаны**:
+  McNemar p=1.0 для paraphrase hit@1 и multi all@5; bootstrap 95% CI
+  разности MRR (парафразы) −0.006…+0.135, multi recall@5 −0.075…0.000.
+- **Вывод:** для качества и скорости разумный основной кандидат теперь
+  **Qwen3-Reranker-8B Q4_K_M** (плюс: 0 false answers, ~2.5× быстрее
+  Gemma); Gemma оставить как второй вариант (лучше multi-doc, полный
+  answered_rate), Qwen3-0.6B — как самый быстрый (55 с), но самый слабый.
+  Окончательный выбор — после расширения набора (200+ вопросов).
+- Отчёт: `retrieval_v2_2_comparison.json` (9 методов, добавлен
+  `hybrid_rrf_or_qwen3_8b_q4_reranker`) и отдельный прогон
+  `retrieval_v2_2_qwen3_8b_q4.json`. В сравнении `elapsed_s` — сумма
+  отдельных прогонов (748 с), а не время одного запуска.

@@ -55,6 +55,7 @@ METHOD_HYBRID = "hybrid_rrf"
 METHOD_HYBRID_OR = "hybrid_rrf_or"
 METHOD_GEMMA_RERANK = "hybrid_rrf_or_gemma_reranker"
 METHOD_QWEN3_RERANK = "hybrid_rrf_or_qwen3_reranker"
+METHOD_QWEN3_GGUF_RERANK = "hybrid_rrf_or_qwen3_8b_q4_reranker"
 BASE_METHODS = [
     METHOD_FTS,
     METHOD_FTS_OR,
@@ -88,6 +89,7 @@ def run_qwen3_reranker(
     top_n: int,
     batch: int,
     max_length: int,
+    dtype: str = "auto",
 ) -> tuple[dict[str, list[float]], float]:
     if not model_dir.exists():
         raise SystemExit(f"Qwen3-Reranker model not found: {model_dir}")
@@ -134,6 +136,8 @@ def run_qwen3_reranker(
                 str(batch),
                 "--max-length",
                 str(max_length),
+                "--dtype",
+                dtype,
             ],
             cwd=str(ROOT),
             capture_output=True,
@@ -158,6 +162,55 @@ def run_qwen3_reranker(
         shutil.rmtree(temp_dir, ignore_errors=True)
 
 
+def run_qwen3_gguf_reranker(
+    queries: Sequence[dict[str, Any]],
+    pools: dict[str, list[dict[str, Any]]],
+    chunks_text: dict[str, str],
+    top_n: int,
+    base_url: str,
+    timeout: float = 180.0,
+) -> tuple[dict[str, list[float]], float]:
+    """Score candidates with a llama-server GGUF reranker via /v1/rerank."""
+    url = base_url.rstrip("/") + "/v1/rerank"
+    scores_by_id: dict[str, list[float]] = {}
+    started = time.monotonic()
+    client = httpx.Client(timeout=timeout, trust_env=False)
+    try:
+        for query in queries:
+            candidates = pools[query["id"]][:top_n]
+            documents = [chunks_text.get(candidate["chunk_id"], "") for candidate in candidates]
+            response = client.post(
+                url,
+                json={"query": query["query"], "documents": documents},
+            )
+            if response.status_code != 200:
+                raise RuntimeError(
+                    f"llama-server rerank failed for {query['id']}: "
+                    f"{response.status_code} {response.text[:300]}"
+                )
+            payload = response.json()
+            results = payload.get("results") if isinstance(payload, dict) else None
+            if not isinstance(results, list):
+                raise RuntimeError(f"bad /v1/rerank response for {query['id']}")
+            by_index: dict[int, float] = {}
+            for item in results:
+                if not isinstance(item, dict):
+                    continue
+                index = item.get("index")
+                score = item.get("relevance_score")
+                if isinstance(index, int) and score is not None:
+                    by_index[index] = float(score)
+            if len(by_index) != len(candidates):
+                raise RuntimeError(
+                    f"missing rerank scores for {query['id']}: "
+                    f"{len(by_index)} != {len(candidates)}"
+                )
+            scores_by_id[query["id"]] = [by_index[i] for i in range(len(candidates))]
+    finally:
+        client.close()
+    return scores_by_id, round(time.monotonic() - started, 1)
+
+
 def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--queries", default=str(QUERIES_PATH))
@@ -174,15 +227,23 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--reranker",
         action="append",
-        choices=["gemma", "qwen3"],
+        choices=["gemma", "qwen3", "qwen3gguf"],
         default=None,
         help="reranker to evaluate; repeatable; default: qwen3 and gemma",
     )
+    parser.add_argument("--qwen3gguf-url", default="http://127.0.0.1:8089")
+    parser.add_argument("--qwen3gguf-timeout", type=float, default=180.0)
     parser.add_argument("--no-rerank", action="store_true")
     parser.add_argument("--qwen3-model-dir", default=str(QWEN3_MODEL_DIR))
     parser.add_argument("--qwen3-python", default=str(QWEN3_PYTHON))
     parser.add_argument("--qwen3-batch", type=int, default=8)
     parser.add_argument("--qwen3-max-length", type=int, default=2048)
+    parser.add_argument(
+        "--qwen3-dtype",
+        choices=["auto", "bf16", "fp16", "fp32"],
+        default="auto",
+        help="dtype for Qwen3-Reranker (8B needs bf16/fp16 on 24 GB VRAM)",
+    )
     args = parser.parse_args(argv)
     if args.rerank_top < 1:
         parser.error("--rerank-top must be >= 1")
@@ -266,6 +327,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             args.rerank_top,
             args.qwen3_batch,
             args.qwen3_max_length,
+            args.qwen3_dtype,
         )
         rankings_by_method[METHOD_QWEN3_RERANK] = {}
         for query in queries:
@@ -279,11 +341,12 @@ def main(argv: Sequence[str] | None = None) -> int:
             "elapsed_s": qwen_elapsed,
             "scoring": "raw logit difference (yes - no)",
             "top_n": args.rerank_top,
+            "dtype": args.qwen3_dtype,
         }
 
     if "gemma" in args.reranker:
         key = ec.load_key()
-        client = httpx.Client(timeout=600.0)
+        client = httpx.Client(timeout=600.0, trust_env=False)
         rankings_by_method[METHOD_GEMMA_RERANK] = {}
         gemma_meta = []
         try:
@@ -315,6 +378,30 @@ def main(argv: Sequence[str] | None = None) -> int:
             "model": ec.MODEL,
             "prompt_version": ev2.RERANK_PROMPT_VERSION,
             "requests": gemma_meta,
+        }
+
+    if "qwen3gguf" in args.reranker:
+        pools = {query["id"]: base_rankings[query["id"]][METHOD_HYBRID_OR] for query in queries}
+        gguf_scores, gguf_elapsed = run_qwen3_gguf_reranker(
+            queries,
+            pools,
+            chunks_text,
+            args.rerank_top,
+            args.qwen3gguf_url,
+            args.qwen3gguf_timeout,
+        )
+        rankings_by_method[METHOD_QWEN3_GGUF_RERANK] = {}
+        for query in queries:
+            qid = query["id"]
+            candidates = base_rankings[qid][METHOD_HYBRID_OR][: args.rerank_top]
+            rankings_by_method[METHOD_QWEN3_GGUF_RERANK][qid] = _score_candidates(
+                candidates, gguf_scores[qid]
+            )
+        reranker_meta["qwen3gguf"] = {
+            "url": args.qwen3gguf_url,
+            "elapsed_s": gguf_elapsed,
+            "scoring": "llama.cpp /v1/rerank relevance_score",
+            "top_n": args.rerank_top,
         }
 
     method_rows: dict[str, list[dict[str, Any]]] = {method: [] for method in rankings_by_method}

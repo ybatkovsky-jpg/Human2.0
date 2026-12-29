@@ -150,8 +150,11 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   владельцем 29.12.2026 (40 «ok», 3 с оговорками — M32/M33/M36); gold не
   менялся, метрики те же. На test (n=20 на тип):
   Gemma-реранкер — hit@1 0.50 / MRR 0.547 / multi recall@5 0.475 /
-  false_answer 0/20 (порог 5.0); Qwen3-Reranker — 0.40 / 0.511 / 0.375 / 1/20
-  (порог 1.5) и ~9× быстрее; различия при n=20 статистически не доказаны.
+  false_answer 0/20 (порог 5.0); Qwen3-Reranker-0.6B — 0.40 / 0.511 /
+  0.375 / 1/20 (порог 1.5); Qwen3-Reranker-8B Q4_K_M GGUF — hit@1 0.55 /
+  hit@5 0.70 / MRR 0.603, multi all@5 0.15 / recall@5 0.45, false_answer 0/20,
+  порог 0.4226, ~2.5× быстрее Gemma (оценка ~200 с); различия при n=20
+  статистически не доказаны.
   Подробности и ограничения — `benchmarks/stage0/README.md`.
   CLI: `python scripts/search_chunks.py --query ... --top 5`.
 - Мини-замер Gemma 26B на этих текстах: 32K-профиль — 22 554 токена
@@ -201,7 +204,9 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
   `benchmarks/stage0/retrieval_queries_v2_1.json` (60 вопросов, 30/30
   dev/test) и итоговый отчёт `retrieval_v2_1_comparison.json`; FTS получил
   OR-семантику (`build_or_tsquery`). Qwen3-Reranker-0.6B скачан локально в
-  `data/models/` (вне Git) и запускается через `.venv-gemma`. Gold проверен
+  `data/models/` (вне Git) и запускается через `.venv-gemma`; Qwen3-Reranker-8B
+  Q4_K_M GGUF лежит в `data/models/Qwen3-Reranker-8B-GGUF/` и запускается
+  через llama-server (`--reranking --pooling rank`). Gold проверен
   владельцем 28–29.12.2026 (журнал `benchmarks/stage0/retrieval_gold_review.csv`).
 
 ## Следующие шаги
@@ -215,9 +220,11 @@ python scripts/backup_local.py --target D:\Human2.0-backup --label <метка> 
    человеческую.
 2. Retrieval v2.2 (120 вопросов) собран 29.12.2026, gold проверен
    владельцем (журнал `benchmarks/stage0/retrieval_gold_review_v2_2.csv`);
-   зафиксированы предварительные выбор реранкера (Gemma — качество,
-   Qwen3-Reranker-0.6B — скорость) и пороги abstention (Gemma 5.0;
-   Qwen3 1.5 — по dev). Дальше — расширять набор (200+) и пересчитать пороги.
+   добавлен Qwen3-Reranker-8B Q4_K_M GGUF. Предварительный выбор: 8B Q4 —
+   основной (hit@1 0.55, MRR 0.603, ~200 с), Gemma — multi-doc (hit@1 0.50,
+   MRR 0.547, ~493 с), Qwen3-0.6B — самый быстрый (~55 с); пороги abstention:
+   Gemma 5.0, Qwen3-0.6B 1.5, Qwen3-8B Q4 0.4226 (по dev). Дальше — расширять
+   набор (200+) и пересчитать пороги.
 3. Расширить корпус независимыми/английскими источниками: EPUB/HTML/DOCX/сканы
    (сейчас 23 русских PDF Фреско; права не проверены; остальные коллекции
    сети в корпус не входят).

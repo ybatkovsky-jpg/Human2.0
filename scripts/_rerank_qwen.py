@@ -17,6 +17,7 @@ import time
 from pathlib import Path
 
 import numpy as np
+import torch
 from sentence_transformers import CrossEncoder
 
 
@@ -28,6 +29,12 @@ def main() -> int:
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--batch", type=int, default=8)
     parser.add_argument(
+        "--dtype",
+        choices=["auto", "bf16", "fp16", "fp32"],
+        default="auto",
+        help="model dtype; 8B needs bf16/fp16 to fit 24 GB VRAM",
+    )
+    parser.add_argument(
         "--max-length",
         type=int,
         default=2048,
@@ -37,11 +44,28 @@ def main() -> int:
 
     items = json.loads(Path(args.input).read_text(encoding="utf-8"))
     started = time.monotonic()
-    print(f"loading CrossEncoder from {args.model_dir} on {args.device}", flush=True)
+    print(
+        f"loading CrossEncoder from {args.model_dir} on {args.device} dtype={args.dtype}",
+        flush=True,
+    )
+    dtype_map = {
+        "auto": None,
+        "bf16": torch.bfloat16,
+        "fp16": torch.float16,
+        "fp32": torch.float32,
+    }
+    model_kwargs = (
+        {"torch_dtype": dtype_map[args.dtype]} if args.dtype != "auto" else None
+    )
     try:
-        model = CrossEncoder(args.model_dir, device=args.device, max_length=args.max_length)
+        model = CrossEncoder(
+            args.model_dir,
+            device=args.device,
+            max_length=args.max_length,
+            model_kwargs=model_kwargs,
+        )
     except TypeError:
-        model = CrossEncoder(args.model_dir, device=args.device)
+        model = CrossEncoder(args.model_dir, device=args.device, model_kwargs=model_kwargs)
     scores_by_id: dict[str, list[float]] = {}
     for item in items:
         candidates = item.get("candidates") or []

@@ -200,6 +200,21 @@ class MergeReportsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             merge.merge_reports(self._report(True), qwen)
 
+    def test_merges_optional_gguf_report(self):
+        gemma = self._report(True)
+        qwen3 = self._report(False)
+        gguf = self._report(False)
+        gguf["methods"].pop("hybrid_rrf_or_qwen3_reranker")
+        gguf["methods"]["hybrid_rrf_or_qwen3_8b_q4_reranker"] = {
+            "by_split": {"test": {"n": 30}}
+        }
+        gguf["rerankers"] = {"top_n": 15, "qwen3gguf": {"url": "http://127.0.0.1:8089"}}
+        gguf["dataset_note"] = "other note"
+        merged = merge.merge_reports(gemma, qwen3, gguf_report=gguf)
+        self.assertIn("hybrid_rrf_or_qwen3_8b_q4_reranker", merged["methods_evaluated"])
+        self.assertEqual(merged["rerankers"]["enabled"], ["gemma", "qwen3", "qwen3gguf"])
+        self.assertIn("qwen3gguf", merged["rerankers"])
+
 
 if __name__ == "__main__":
     unittest.main()
