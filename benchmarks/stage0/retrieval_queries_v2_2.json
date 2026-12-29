@@ -1,0 +1,1642 @@
+[
+  {
+    "id": "P01",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Какая организация, согласно FAQ, стремится к мирной и устойчивой глобальной цивилизации?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 1
+      }
+    ],
+    "notes": "Перефразировка вопроса 1 FAQ; gold — страница 1."
+  },
+  {
+    "id": "P02",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как называется экономическая модель, в которой распределение опирается на ресурсы, а не на деньги?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 2
+      }
+    ],
+    "notes": "Перефразировка вопроса о ресурсо-ориентированной экономике; gold — стр. 2."
+  },
+  {
+    "id": "P03",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Какова позиция FAQ по поводу роли денег в обществе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 4
+      }
+    ],
+    "notes": "Перефразировка вопроса о взглядах на деньги; gold — стр. 4."
+  },
+  {
+    "id": "P04",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Какой вред обществу наносит существование денежной системы?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 4
+      }
+    ],
+    "notes": "Перефразировка вопроса о пагубных последствиях денежной системы; gold — стр. 4."
+  },
+  {
+    "id": "P05",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Что предлагается сделать для перехода к новой системе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 7
+      }
+    ],
+    "notes": "Перефразировка вопроса «Каков план действий?»; gold — стр. 7."
+  },
+  {
+    "id": "P06",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Почему нынешний экономический порядок может рухнуть?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 11
+      }
+    ],
+    "notes": "Перефразировка вопроса о коллапсе существующей системы; gold — стр. 11."
+  },
+  {
+    "id": "P07",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Каким образом будет происходить смена общественного устройства?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 12
+      }
+    ],
+    "notes": "Перефразировка вопроса о переходе к предлагаемой системе; gold — стр. 12."
+  },
+  {
+    "id": "P08",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Что ожидает существующие города при переходе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 21
+      }
+    ],
+    "notes": "Перефразировка вопроса «Что будет со старыми городами?»; gold — стр. 21."
+  },
+  {
+    "id": "P09",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Каковы базовые принципы планировки города кольцевой формы?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 21
+      }
+    ],
+    "notes": "Перефразировка вопроса о проектировании циркулярного города; gold — стр. 21."
+  },
+  {
+    "id": "P10",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Каким станет облик зданий в будущем?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 22
+      }
+    ],
+    "notes": "Перефразировка вопроса об изменениях в архитектуре; gold — стр. 22."
+  },
+  {
+    "id": "M01",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как описание циркулярного города в FAQ соотносится с проектом интеллектуальных городов из главы 15?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 21
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch15",
+        "page": 2
+      }
+    ],
+    "notes": "Нужны обе страницы: FAQ стр. 21 и глава 15 стр. 2."
+  },
+  {
+    "id": "M02",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как в главе 11 и в «Проектировании будущего» оценивается потенциал возобновляемых источников энергии?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch11",
+        "page": 2
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 28
+      }
+    ],
+    "notes": "Энергетика в главе 11 и в книге 2007 года."
+  },
+  {
+    "id": "M03",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как глава 18 и «Проектирование будущего» описывают использование океана для жизни и энергоснабжения?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch18",
+        "page": 5
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 54
+      }
+    ],
+    "notes": "Океанические поселения: глава 18 и «Проектирование будущего» (стр. 54 уточнена при ручной проверке 28.12.2026; было 51)."
+  },
+  {
+    "id": "M04",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Что общего во взглядах на автоматизацию в главе 8 и главе 13?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch08",
+        "page": 3
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch13",
+        "page": 1
+      }
+    ],
+    "notes": "Автоматизация: глава 8 стр. 3 и глава 13 стр. 1."
+  },
+  {
+    "id": "M05",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как глава 10 «Кто будет принимать решения» связана с тезисом главы 8 о решениях по потребностям общества?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch10",
+        "page": 1
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch08",
+        "page": 8
+      }
+    ],
+    "notes": "Принятие решений в главах 10 и 8."
+  },
+  {
+    "id": "M06",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и глава 7 «Когда деньги утрачивают свое значение» объясняют отношение к деньгам?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 4
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch07",
+        "page": 2
+      }
+    ],
+    "notes": "Деньги: FAQ стр. 4 и глава 7 стр. 2."
+  },
+  {
+    "id": "M07",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Будущее и за его пределами» описывают условия перехода к новой системе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 17
+      },
+      {
+        "source_key": "fresco-future-beyond-2011",
+        "page": 7
+      }
+    ],
+    "notes": "Переход: FAQ стр. 17 и «Будущее…» стр. 7."
+  },
+  {
+    "id": "M08",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как глава 12 «Трансформация человеческой природы» и «Проектирование будущего» объясняют влияние среды на поведение?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch12",
+        "page": 2
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 19
+      }
+    ],
+    "notes": "Среда и поведение: глава 12 стр. 2 и «Проектирование…» стр. 19."
+  },
+  {
+    "id": "M09",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как глава 14 об образовании и «Проектирование будущего» видят обучение в будущем обществе?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch14",
+        "page": 10
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 70
+      }
+    ],
+    "notes": "Образование: глава 14 стр. 10 и «Проектирование…» стр. 70."
+  },
+  {
+    "id": "M10",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» определяют ресурсо-ориентированную экономику?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 2
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 24
+      }
+    ],
+    "notes": "Определение РОЭ: FAQ стр. 2 и «Проектирование…» стр. 24."
+  },
+  {
+    "id": "U01",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что Фреско писал о пандемии COVID-19?",
+    "gold": [],
+    "notes": "В корпусе 2002–2012 годов нет ответа."
+  },
+  {
+    "id": "U02",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Каким был курс биткоина 1 января 2025 года?",
+    "gold": [],
+    "notes": "Нет данных 2025 года."
+  },
+  {
+    "id": "U03",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что говорится в FAQ о смартфоне iPhone 15?",
+    "gold": [],
+    "notes": "Устройство и модель отсутствуют в корпусе."
+  },
+  {
+    "id": "U04",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Кто победил на чемпионате мира по футболу 2022 года?",
+    "gold": [],
+    "notes": "Спортивный результат 2022 года в текстах не обсуждается."
+  },
+  {
+    "id": "U05",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Как в «Проектировании будущего» описан алгоритм GPT-5?",
+    "gold": [],
+    "notes": "GPT-5 не существует в годах корпуса."
+  },
+  {
+    "id": "U06",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Сколько сотрудников работало в The Venus Project в 2026 году?",
+    "gold": [],
+    "notes": "Нет кадровых данных 2026 года."
+  },
+  {
+    "id": "U07",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Что говорится в этих книгах о президенте России 2024 года?",
+    "gold": [],
+    "notes": "Нет данных о президенте 2024 года."
+  },
+  {
+    "id": "U08",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Какие цены на квартиры в Москве в 2025 году?",
+    "gold": [],
+    "notes": "Нет цен 2025 года."
+  },
+  {
+    "id": "U09",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Что Фреско рассказывает о миссии SpaceX на Марс в 2024 году?",
+    "gold": [],
+    "notes": "Нет данных о SpaceX и миссии 2024 года."
+  },
+  {
+    "id": "U10",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Какой язык программирования используется в современном ChatGPT?",
+    "gold": [],
+    "notes": "Нет данных о ChatGPT."
+  },
+  {
+    "id": "P11",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Почему авторы настаивают на радикальной перестройке общества, а не на улучшении существующей системы?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 3
+      }
+    ],
+    "notes": "Перефразировка вопроса 3 FAQ; gold — стр. 3."
+  },
+  {
+    "id": "P12",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Что нужно сделать в первую очередь после соглашения стран об общем использовании ресурсов?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 16
+      }
+    ],
+    "notes": "Перефразировка вопроса 15 FAQ; gold — стр. 16."
+  },
+  {
+    "id": "P13",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Какими станут поездки на дальние расстояния в новых городах?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 26
+      }
+    ],
+    "notes": "Перефразировка вопроса 33 FAQ; gold — стр. 26."
+  },
+  {
+    "id": "P14",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как изменится роль правительства и кто будет принимать решения?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 35
+      }
+    ],
+    "notes": "Перефразировка вопросов 52–53 FAQ; gold — стр. 35."
+  },
+  {
+    "id": "P15",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Кто или что будет определять решения при ресурсо-ориентированном устройстве?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 45
+      }
+    ],
+    "notes": "Перефразировка вопроса 65 FAQ; gold — стр. 45."
+  },
+  {
+    "id": "P16",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Сможет ли мир выйти из ресурсного дефицита за счёт доступных источников энергии?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 47
+      }
+    ],
+    "notes": "Перефразировка вопроса 70 FAQ; gold — стр. 47."
+  },
+  {
+    "id": "P17",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Какие занятия ожидают людей в обществе, где работа не является способом выживания?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 52
+      }
+    ],
+    "notes": "Перефразировка вопроса 78 FAQ; gold — стр. 52."
+  },
+  {
+    "id": "P18",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Как будет организовано образование детей в будущем обществе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 63
+      }
+    ],
+    "notes": "Перефразировка вопросов 93–94 FAQ; gold — стр. 63."
+  },
+  {
+    "id": "P19",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Можно ли считать предлагаемый проект несбыточной фантазией?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 66
+      }
+    ],
+    "notes": "Перефразировка вопроса 100 FAQ; gold — стр. 66."
+  },
+  {
+    "id": "P20",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Как авторы относятся к утверждениям о перенаселении планеты?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 69
+      }
+    ],
+    "notes": "Перефразировка вопроса 108 FAQ; gold — стр. 69."
+  },
+  {
+    "id": "M11",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают транспорт будущего?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 26
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 39
+      }
+    ],
+    "notes": "Транспорт: FAQ стр. 26 и «Проектирование будущего» стр. 39."
+  },
+  {
+    "id": "M12",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как глава 8 и FAQ описывают использование компьютеров для принятия решений?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch08",
+        "page": 14
+      },
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 45
+      }
+    ],
+    "notes": "Компьютеры и решения: глава 8 стр. 14 и FAQ стр. 45."
+  },
+  {
+    "id": "M13",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и глава 11 оценивают достаточность источников энергии?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 47
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch11",
+        "page": 2
+      }
+    ],
+    "notes": "Энергия: FAQ стр. 47 и глава 11 стр. 2."
+  },
+  {
+    "id": "M14",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как глава 6 и «Проектирование будущего» критикуют денежную систему?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch06",
+        "page": 1
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 22
+      }
+    ],
+    "notes": "Деньги: глава 6 стр. 1 и «Проектирование будущего» стр. 22."
+  },
+  {
+    "id": "M15",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают дома будущего?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 23
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 35
+      }
+    ],
+    "notes": "Дома: FAQ стр. 22 и «Проектирование будущего» стр. 35. FAQ стр. 22 (архитектура городов) заменена на стр. 23 (описание дома будущего, вопрос 28) при ручной проверке 29.12.2026."
+  },
+  {
+    "id": "M16",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и глава 14 описывают цели и методы образования?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 63
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch14",
+        "page": 10
+      }
+    ],
+    "notes": "Образование: FAQ стр. 63 и глава 14 стр. 10."
+  },
+  {
+    "id": "M17",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Что говорится в FAQ и главе 12 о сходстве людей и влиянии среды?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 45
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch12",
+        "page": 2
+      }
+    ],
+    "notes": "Люди и среда: FAQ стр. 45 и глава 12 стр. 2."
+  },
+  {
+    "id": "M18",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» предлагают решать преступность и отказ от законов?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 40
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 64
+      }
+    ],
+    "notes": "Преступность/законы: FAQ стр. 40 и «Проектирование будущего» стр. 64."
+  },
+  {
+    "id": "M19",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают будущие города?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 20
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 31
+      }
+    ],
+    "notes": "Города: FAQ стр. 19 и «Проектирование будущего» стр. 31. FAQ стр. 19 (о фильме) заменена на стр. 20 (вопрос 20 о городах будущего) при ручной проверке 29.12.2026."
+  },
+  {
+    "id": "M20",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Что говорится в главе 18 и «Проектировании будущего» об океанических городах и морских сооружениях?",
+    "gold": [
+      {
+        "source_key": "fresco-best-money-2002-ch18",
+        "page": 6
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 56
+      }
+    ],
+    "notes": "Океан: глава 18 стр. 6 и «Проектирование будущего» стр. 56."
+  },
+  {
+    "id": "U11",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Кто написал музыку к фильму «Аватар»?",
+    "gold": [],
+    "notes": "Кино и композитор в корпусе не обсуждаются."
+  },
+  {
+    "id": "U12",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Какая погода в Москве 1 января 2026 года?",
+    "gold": [],
+    "notes": "Нет погодных данных 2026 года."
+  },
+  {
+    "id": "U13",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что говорится о криптовалюте Ethereum в этих книгах?",
+    "gold": [],
+    "notes": "Ethereum в корпусе отсутствует."
+  },
+  {
+    "id": "U14",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Сколько человек живёт в Токио в 2025 году?",
+    "gold": [],
+    "notes": "Нет демографических данных 2025 года."
+  },
+  {
+    "id": "U15",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что Фреско пишет о блокчейне и NFT?",
+    "gold": [],
+    "notes": "Блокчейн/NFT отсутствуют в корпусе."
+  },
+  {
+    "id": "U16",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Кто получил Нобелевскую премию по литературе в 2024 году?",
+    "gold": [],
+    "notes": "Нет данных о премии 2024 года."
+  },
+  {
+    "id": "U17",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Как в «Проектировании будущего» описан двигатель Toyota Prius?",
+    "gold": [],
+    "notes": "Toyota Prius не обсуждается."
+  },
+  {
+    "id": "U18",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Что говорится о мессенджере Telegram в этих книгах?",
+    "gold": [],
+    "notes": "Telegram в корпусе отсутствует."
+  },
+  {
+    "id": "U19",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Какой счёт был в матче «Реал Мадрид» — «Барселона» в 2025 году?",
+    "gold": [],
+    "notes": "Спортивные результаты 2025 года отсутствуют."
+  },
+  {
+    "id": "U20",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Кто был президентом США в 2024 году?",
+    "gold": [],
+    "notes": "Нет данных о президенте США 2024 года."
+  },
+  {
+    "id": "P21",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Какие изменения ожидают людей в быту и домашней обстановке?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 23
+      }
+    ],
+    "notes": "FAQ Q29; быт, предметы обихода, мебель."
+  },
+  {
+    "id": "P22",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Почему авторы считают нерациональным перестраивать старые города и предлагают строить новые?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 24
+      }
+    ],
+    "notes": "FAQ Q30; архитектура и строительство."
+  },
+  {
+    "id": "P23",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Возможна ли реализация проекта уже при нынешнем уровне технологий?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 27
+      }
+    ],
+    "notes": "FAQ Q36; технологическая осуществимость."
+  },
+  {
+    "id": "P24",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Достаточно ли у человечества уже сейчас ресурсов и технологий для строительства и обслуживания экологически чистых городов?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 27
+      }
+    ],
+    "notes": "FAQ Q37; строительные технологии и материалы."
+  },
+  {
+    "id": "P25",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Должны ли люди, которые работают больше или сложнее, получать больше ресурсов, чем остальные?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 45
+      }
+    ],
+    "notes": "FAQ Q67; распределение ресурсов и стимулы."
+  },
+  {
+    "id": "P26",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Зачем обществу предлагается использовать кибернетический подход?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 49
+      }
+    ],
+    "notes": "FAQ Q73; кибернетический подход в деятельности общества."
+  },
+  {
+    "id": "P27",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Станут ли люди счастливее в новом обществе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 34
+      }
+    ],
+    "notes": "FAQ Q50; счастье и свободный выбор."
+  },
+  {
+    "id": "P28",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Какие специалисты потребуются новому обществу?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 34
+      }
+    ],
+    "notes": "FAQ Q51; специалисты и междисциплинарные команды."
+  },
+  {
+    "id": "P29",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Смогут ли люди жить за пределами городов?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 29
+      }
+    ],
+    "notes": "FAQ Q44; жизнь вне городов."
+  },
+  {
+    "id": "P30",
+    "kind": "paraphrase",
+    "split": "dev",
+    "answerable": true,
+    "query": "Почему авторы считают осознанные сообщества недостаточным решением?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 32
+      }
+    ],
+    "notes": "FAQ Q47; критика осознанных сообществ."
+  },
+  {
+    "id": "P31",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Как новые условия должны изменить поведение трудных подростков?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 54
+      }
+    ],
+    "notes": "FAQ Q81; условия среды и антиобщественное поведение."
+  },
+  {
+    "id": "P32",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Что авторы понимают под высоким уровнем жизни для каждого?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 44
+      }
+    ],
+    "notes": "FAQ Q64; высокий уровень жизни."
+  },
+  {
+    "id": "P33",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Предлагают ли авторы передать управление обществом технической элите?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 61
+      }
+    ],
+    "notes": "FAQ Q88; техническая элита и кибернетическое общество."
+  },
+  {
+    "id": "P34",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Не пропадёт ли у людей желание что-либо делать, если деньги исчезнут?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 48
+      }
+    ],
+    "notes": "FAQ Q72; мотивация и желание деятельности."
+  },
+  {
+    "id": "P35",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Почему авторы не считают эгоизм и агрессию неизменной «природой человека»?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 52
+      }
+    ],
+    "notes": "FAQ Q79; природа человека и формирование поведения."
+  },
+  {
+    "id": "P36",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Как авторы объясняют отклоняющееся поведение людей?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 55
+      }
+    ],
+    "notes": "FAQ Q82; девиантное поведение и среда."
+  },
+  {
+    "id": "P37",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Как авторы парируют довод, что изменения противоречат человеческой природе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 53
+      }
+    ],
+    "notes": "FAQ Q80; человеческая природа и изменения."
+  },
+  {
+    "id": "P38",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Совместимы ли цели проекта с религиозными учениями?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 62
+      }
+    ],
+    "notes": "FAQ Q91; отношение к религии."
+  },
+  {
+    "id": "P39",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Какая идея, по мнению авторов, лучше всего выражает суть нового общества?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 67
+      }
+    ],
+    "notes": "FAQ Q104; суть нового общества."
+  },
+  {
+    "id": "P40",
+    "kind": "paraphrase",
+    "split": "test",
+    "answerable": true,
+    "query": "Что предлагается делать с преступлениями на почве ревности?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 58
+      }
+    ],
+    "notes": "FAQ Q84; ревность и воспитание."
+  },
+  {
+    "id": "M21",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают медицинское обслуживание в будущем?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 25
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 32
+      }
+    ],
+    "notes": "Медицина: FAQ Q31 и ДФ стр. 32 (медучреждения, мобильные/стационарные)."
+  },
+  {
+    "id": "M22",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают производство и выбор продуктов питания?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 64
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 27
+      }
+    ],
+    "notes": "Питание: FAQ Q96 и ДФ стр. 27 (гидропоника, рыбные фермы, центры распределения)."
+  },
+  {
+    "id": "M23",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» отвечают на опасения, что роботы и автоматизация заменят людей?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 36
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 43
+      }
+    ],
+    "notes": "Робототехника: FAQ Q54 и ДФ стр. 43 (автоматизация и ИИ)."
+  },
+  {
+    "id": "M24",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Будущее и за его пределами» видят семью и воспитание детей в новом обществе?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 34
+      },
+      {
+        "source_key": "fresco-future-beyond-2011",
+        "page": 21
+      }
+    ],
+    "notes": "Семья: FAQ Q49 и БЗП стр. 21 (семья, дети, сообщество)."
+  },
+  {
+    "id": "M25",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» объясняют причину коррупции и злоупотребления властью?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 46
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 23
+      }
+    ],
+    "notes": "Коррупция: FAQ Q69 и ДФ стр. 23 (деньги и коррупция)."
+  },
+  {
+    "id": "M26",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и глава 7 объясняют, что будет мотивировать людей, когда деньги перестанут быть стимулом?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 47
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch07",
+        "page": 8
+      }
+    ],
+    "notes": "Мотивация: FAQ Q71 и глава 7 стр. 8 (нематериальная мотивация)."
+  },
+  {
+    "id": "M27",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» относятся к научному методу и развитию науки?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 29
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 15
+      }
+    ],
+    "notes": "Наука: FAQ Q43 и ДФ стр. 15 (научный метод)."
+  },
+  {
+    "id": "M28",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают распределение товаров и услуг без денег?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 32
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 71
+      }
+    ],
+    "notes": "Распределение: FAQ Q48 и ДФ стр. 71 (распределительные центры)."
+  },
+  {
+    "id": "M29",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» оценивают роль средств массовой информации?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 17
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 66
+      }
+    ],
+    "notes": "СМИ: FAQ стр. 17 (СМИ для информирования) и ДФ стр. 66 (манипуляция через СМИ)."
+  },
+  {
+    "id": "M30",
+    "kind": "multi_doc",
+    "split": "dev",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» отвечают на утверждение, что технологии несут людям вред?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 60
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 49
+      }
+    ],
+    "notes": "Технологии: FAQ Q87 и ДФ стр. 49 (технофобия)."
+  },
+  {
+    "id": "M31",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Будущее и за его пределами» отличают ресурсо-ориентированную экономику от коммунизма и других систем?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 37
+      },
+      {
+        "source_key": "fresco-future-beyond-2011",
+        "page": 10
+      }
+    ],
+    "notes": "Коммунизм: FAQ Q56 и БЗП стр. 10 (все формации ведут к классовому делению)."
+  },
+  {
+    "id": "M32",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» относятся к «Новому мировому порядку» и глобализации?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 18
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 5
+      }
+    ],
+    "notes": "Глобализация: FAQ Q18 и ДФ стр. 5 (мир как взаимосвязанная система)."
+  },
+  {
+    "id": "M33",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и глава 8 оценивают общение и свободу распространения информации?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 25
+      },
+      {
+        "source_key": "fresco-best-money-2002-ch08",
+        "page": 3
+      }
+    ],
+    "notes": "Общение/информация: FAQ Q32 и глава 8 стр. 3 (интернет, ограничения информации)."
+  },
+  {
+    "id": "M34",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» объясняют, что вызывает социальные перемены?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 42
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 13
+      }
+    ],
+    "notes": "Социальные перемены: FAQ Q62 и ДФ стр. 13 (сопротивление переменам)."
+  },
+  {
+    "id": "M35",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают роль кибернетики и искусственного интеллекта?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 35
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 45
+      }
+    ],
+    "notes": "Кибернетика: FAQ Q53 и ДФ стр. 45 (ИИ и мега-машины)."
+  },
+  {
+    "id": "M36",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают, чем будут заниматься люди в будущем?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 52
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 69
+      }
+    ],
+    "notes": "Занятия людей: FAQ Q78 и ДФ стр. 69 (образ жизни)."
+  },
+  {
+    "id": "M37",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают доступ людей к знаниям и исследованиям?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 44
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 71
+      }
+    ],
+    "notes": "Знания: FAQ Q63 и ДФ стр. 71 (исследовательские центры, доступ к информации)."
+  },
+  {
+    "id": "M38",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Будущее и за его пределами» относятся к запланированному устареванию товаров?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 33
+      },
+      {
+        "source_key": "fresco-future-beyond-2011",
+        "page": 17
+      }
+    ],
+    "notes": "Устаревание товаров: FAQ стр. 33 и БЗП стр. 17 (отказ от запланированного устаревания)."
+  },
+  {
+    "id": "M39",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Почему FAQ и «Проектирование будущего» считают, что одних порядочных людей у власти недостаточно?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 3
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 21
+      }
+    ],
+    "notes": "Власть: FAQ Q4 и ДФ стр. 21 (законы, новые люди у власти)."
+  },
+  {
+    "id": "M40",
+    "kind": "multi_doc",
+    "split": "test",
+    "answerable": true,
+    "query": "Как FAQ и «Проектирование будущего» описывают экологическое проектирование и мониторинг окружающей среды?",
+    "gold": [
+      {
+        "source_key": "fresco-faq-2012",
+        "page": 26
+      },
+      {
+        "source_key": "fresco-designing-future-2007",
+        "page": 37
+      }
+    ],
+    "notes": "Экология: FAQ Q35 и ДФ стр. 37 (компьютеризированный комплекс, спутниковый мониторинг)."
+  },
+  {
+    "id": "U21",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что Фреско писал о режиссёре Кристофере Нолане?",
+    "gold": [],
+    "notes": "Кино и режиссёр отсутствуют в корпусе."
+  },
+  {
+    "id": "U22",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Сколько медалей завоевала Россия на Олимпиаде 2024 года?",
+    "gold": [],
+    "notes": "Олимпиада и результаты 2024 года отсутствуют."
+  },
+  {
+    "id": "U23",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Какая температура воздуха в Сиднее 29 декабря 2026 года?",
+    "gold": [],
+    "notes": "Нет погодных данных 2026 года."
+  },
+  {
+    "id": "U24",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что Фреско пишет об Илоне Маске и его компаниях?",
+    "gold": [],
+    "notes": "Илон Маск и его компании в корпусе не обсуждаются."
+  },
+  {
+    "id": "U25",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Какой курс доллара к рублю был 1 декабря 2026 года?",
+    "gold": [],
+    "notes": "Нет курсовых данных 2026 года."
+  },
+  {
+    "id": "U26",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Кто написал роман «Гарри Поттер»?",
+    "gold": [],
+    "notes": "Литература и автор в корпусе не упоминаются."
+  },
+  {
+    "id": "U27",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Какие результаты у сборной Аргентины на чемпионате мира 2022 года?",
+    "gold": [],
+    "notes": "Спортивные результаты 2022 года отсутствуют."
+  },
+  {
+    "id": "U28",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Что говорится о стартапе OpenAI в этих книгах?",
+    "gold": [],
+    "notes": "OpenAI в корпусе отсутствует."
+  },
+  {
+    "id": "U29",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Сколько подписчиков было у канала The Venus Project на YouTube в 2025 году?",
+    "gold": [],
+    "notes": "Нет данных 2025 года и статистики канала; YouTube упомянут только как ссылка."
+  },
+  {
+    "id": "U30",
+    "kind": "unanswerable",
+    "split": "dev",
+    "answerable": false,
+    "query": "Как в «Проектировании будущего» описан электромобиль Nissan Leaf?",
+    "gold": [],
+    "notes": "Nissan Leaf не обсуждается."
+  },
+  {
+    "id": "U31",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Кто выиграл «Евровидение-2024»?",
+    "gold": [],
+    "notes": "Евровидение и результаты 2024 года отсутствуют."
+  },
+  {
+    "id": "U32",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Какой суперкомпьютер запустили в 2025 году?",
+    "gold": [],
+    "notes": "Нет данных о суперкомпьютерах 2025 года."
+  },
+  {
+    "id": "U33",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Что Фреско писал о теории струн?",
+    "gold": [],
+    "notes": "Теория струн в корпусе отсутствует."
+  },
+  {
+    "id": "U34",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Какая компания разработала процессор M4?",
+    "gold": [],
+    "notes": "Процессор M4 и компания-разработчик не упоминаются."
+  },
+  {
+    "id": "U35",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Сколько стран подписали Парижское соглашение по климату?",
+    "gold": [],
+    "notes": "Парижское соглашение в корпусе отсутствует."
+  },
+  {
+    "id": "U36",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Кто выиграл «Золотой мяч» в 2024 году?",
+    "gold": [],
+    "notes": "Футбольная награда и результаты 2024 года отсутствуют."
+  },
+  {
+    "id": "U37",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Что говорится о фильме «Дюна: Часть вторая»?",
+    "gold": [],
+    "notes": "Фильм «Дюна» в корпусе отсутствует."
+  },
+  {
+    "id": "U38",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Какая ИИ-модель использовалась компанией Google в 2025 году?",
+    "gold": [],
+    "notes": "Google и данные 2025 года отсутствуют."
+  },
+  {
+    "id": "U39",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Сколько человек живёт в Бразилии в 2026 году?",
+    "gold": [],
+    "notes": "Бразилия и демографические данные 2026 года отсутствуют."
+  },
+  {
+    "id": "U40",
+    "kind": "unanswerable",
+    "split": "test",
+    "answerable": false,
+    "query": "Как в этих книгах оценивается творчество Егора Летова?",
+    "gold": [],
+    "notes": "Егор Летов в корпусе не упоминается."
+  }
+]

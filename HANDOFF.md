@@ -1,9 +1,9 @@
 # HANDOFF: «Человечество 2.0» — новая сессия
 
 **Дата среза:** 28.12.2026 (Asia/Vladivostok).
-**Последний коммит на момент описания:** `9f0e4a0` (retrieval v2.1);
-коммит с проверкой gold v2.1 и этим обновлением — следующий. Перед началом:
-`git pull`, `git log --oneline -5`.
+**Последний коммит на момент описания:** `e456848` (gold v2.1 проверен,
+оценка пересчитана); коммит с retrieval v2.2 и этим обновлением — следующий.
+Перед началом: `git pull`, `git log --oneline -5`.
 
 ## 1. Что это за проект
 
@@ -164,9 +164,11 @@ Python-конвейер, локальные модели. Основные до�
   (CrossEncoder, сырые логиты). Флаги: `--reranker gemma|qwen3` (можно
   повторять), `--no-rerank`, `--rerank-top 15`, `--query-cache`,
   `--cache-only`, `--embed-device cuda|cpu`, `--qwen3-model-dir`,
-  `--qwen3-python`, `--qwen3-batch`, `--qwen3-max-length`. Набор —
+  `--qwen3-python`, `--qwen3-batch`, `--qwen3-max-length`, `--dataset-note`
+  (заголовок отчёта; с v2.2). Набор —
   `benchmarks/stage0/retrieval_queries_v2_1.json`, отчёт —
-  `retrieval_v2_1_comparison.json`.
+  `retrieval_v2_1_comparison.json`. Этим же скриптом считается v2.2 через
+  `--queries benchmarks/stage0/retrieval_queries_v2_2.json`.
 - **`scripts/_rerank_qwen.py`** — подпроцесс для `.venv-gemma`: загружает
   `sentence_transformers.CrossEncoder` из `data/models/Qwen3-Reranker-0.6B`
   и возвращает сырые разности логитов для пар (query, chunk).
@@ -177,8 +179,8 @@ Python-конвейер, локальные модели. Основные до�
   неучтённых файлов в указанных папках.
 - `scripts/import_her_registry.py`, `validate_registry.py`,
   `check_her_reproducibility.py`.
-- Тесты: `tests/stage0/` — **54 теста**, 6 DB-интеграционных пропускаются без
-  `H2_RUN_DB_TESTS=1`; при включённом env все 54 проходят. CI:
+- Тесты: `tests/stage0/` — **55 тестов**, 6 DB-интеграционных пропускаются без
+  `H2_RUN_DB_TESTS=1`; при включённом env все 55 проходят. CI:
   `.github/workflows/her-ci.yml`, `.github/workflows/stage0-ci.yml`
   (compileall + unit-тесты).
 - Артефакты в Git:
@@ -189,6 +191,10 @@ Python-конвейер, локальные модели. Основные до�
   - `benchmarks/stage0/retrieval_queries_v2_1.json`,
     `benchmarks/stage0/retrieval_v2_1_comparison.json`,
     `benchmarks/stage0/retrieval_gold_review.csv` (журнал проверки 60 gold-пар);
+  - `benchmarks/stage0/retrieval_queries_v2_2.json` (120 вопросов),
+    `benchmarks/stage0/retrieval_v2_2_comparison.json`,
+    `benchmarks/stage0/retrieval_gold_review_v2_2.csv` (60 проверенных +
+    60 новых `pending`);
   - прежние `claim_extraction_v03_full_committed.json`,
     `claim_extraction_v03_full_revalidated.json`,
     `claim_extraction_v03_retry_batch61_revalidated.json`,
@@ -219,6 +225,9 @@ Python-конвейер, локальные модели. Основные до�
 - То же для v2.1: кэш — `data/retrieval_v2_1_query_vectors.json` (60 запросов,
   ~3.5 МБ); Gemma-реранкер требует поднятого сервера Gemma, Qwen3-реранкер —
   остановленной Gemma и `.venv-gemma`.
+- Для v2.2: кэш — `data/retrieval_v2_2_query_vectors.json` (120 запросов,
+  ~7 МБ). Векторы 120 запросов считаны на GPU; Gemma-прогон 120 вопросов
+  занял ~493 с, Qwen3 — ~55 с (1800 пар за 35.3 с).
 
 ## 3. Решения и ограничения (не переспрашивать без нужды)
 
@@ -314,6 +323,40 @@ Python-конвейер, локальные модели. Основные до�
     (1.00→0.50); n=10 на тип — пилот, разница в один запрос = 0.1. Нужен
     больший набор и калибровка abstention.
   Отчёт — `benchmarks/stage0/retrieval_v2_1_comparison.json`.
+- **Retrieval v2.2** (29.12.2026; 120 вопросов: 40 перефразировок, 40
+  мультидокументных, 40 без ответа; 60 dev / 60 test; первые 60 — проверенные
+  v2.1, новые 60 — ИИ-черновик, **ожидают проверки человеком**; журнал
+  `retrieval_gold_review_v2_2.csv`: 60 проверенных + 60 `pending`):
+  - test (n=20 на тип), **предварительно** до проверки новых 60 gold:
+    - FTS-OR: paraphrase hit@1 0.20 / hit@5 0.40 / MRR 0.279; multi recall@5 0.20;
+    - Qwen3-Embedding-4B: hit@1 0.35 / hit@5 0.60 / MRR 0.454; multi
+      all@5 0.10 / recall@5 0.300; false_answer 0.10, AUROC 0.955;
+    - EmbeddingGemma 2: hit@1 0.35 / hit@5 0.45 / MRR 0.401; multi all@5 0.15 /
+      recall@5 0.400; false_answer 0.05, AUROC 0.938;
+    - hybrid_rrf: hit@1 0.45 / hit@5 0.55 / MRR 0.487; multi all@5 0.05 / recall@5 0.300;
+    - hybrid_rrf_or: hit@1 0.30 / hit@5 0.65 / MRR 0.435; multi all@5 0.05 /
+      recall@5 0.275; false_answer 0.45, AUROC 0.612;
+    - **Gemma-реранкер**: hit@1 0.50 / hit@5 0.55 / MRR 0.547; multi all@5 0.20 /
+      recall@5 0.475; false_answer 0.00, answered 1.00, AUROC 1.000;
+    - **Qwen3-Reranker-0.6B**: hit@1 0.40 / hit@5 0.60 / MRR 0.511; multi
+      all@5 0.10 / recall@5 0.375; false_answer 0.05, answered 0.975, AUROC 0.983;
+  - dev (n=20 на тип): Gemma hit@1 0.65 / MRR 0.742 / multi recall@5 0.62;
+    Qwen3 hit@1 0.60 / MRR 0.742 / multi recall@5 0.42; hybrid_rrf_or hit@1 0.50 /
+    MRR 0.646 / multi recall@5 0.35;
+  - **выбор реранкера (предварительно):** Gemma впереди по качеству на test и
+    dev, но при n=20 на тип различия статистически не доказаны (McNemar p=0.625
+    для hit@1, p=0.50 для all@5; bootstrap CI разности MRR −0.072…+0.146,
+    multi recall@5 0.000…+0.225). Рекомендация: **Gemma — качество; Qwen3 —
+    скорость** (~9× быстрее: вся оценка 493 с vs 55 с на 120 вопросов; 1800
+    пар за 35.3 с). Окончательно — после проверки новых 60 gold и большего
+    набора;
+  - **abstention (порог только по dev):** Gemma — порог 5.0 (dev: отвечаемые
+    ≥8.0, «без ответа» ≤2.0; test: false_answer 0/20, answered 40/40, AUROC
+    1.000); Qwen3 — порог 1.5 (dev: минимум отвечаемых 1.5625, максимум «без
+    ответа» 1.4375; test: false_answer 1/20 — U06 про сотрудников The Venus
+    Project в 2026 году, скор 2.875; answered 39/40, AUROC 0.983). Шкалы
+    моделей несравнимы; после проверки новых gold пороги нужно пересчитать.
+  Отчёт — `benchmarks/stage0/retrieval_v2_2_comparison.json`.
 - Полные обзоры/метрики: `benchmarks/stage0/README.md`,
   `docs/claim-verification.md`, `docs/stage0-setup.md`.
 
@@ -346,6 +389,10 @@ $py = '.\.venv\Scripts\python.exe'
 & $py scripts\eval_retrieval_v2_1.py --query-cache data\retrieval_v2_1_query_vectors.json --reranker qwen3 --out benchmarks\stage0\retrieval_v2_1_qwen3.json
 # свести отчёты в итоговый comparison:
 & $py scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retrieval_v2_1_gemma.json --qwen3 benchmarks\stage0\retrieval_v2_1_qwen3.json --out benchmarks\stage0\retrieval_v2_1_comparison.json
+# Retrieval v2.2 (120 вопросов) — тот же скрипт с --queries на v2.2 и кэшем data\retrieval_v2_2_query_vectors.json:
+& $py scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker gemma --out benchmarks\stage0\retrieval_v2_2_gemma.json
+& $py scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker qwen3 --out benchmarks\stage0\retrieval_v2_2_qwen3.json
+& $py scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retrieval_v2_2_gemma.json --qwen3 benchmarks\stage0\retrieval_v2_2_qwen3.json --out benchmarks\stage0\retrieval_v2_2_comparison.json
 # Тесты:
 $env:H2_RUN_DB_TESTS='1'
 & $py -m unittest discover -s tests -p "test_*.py" -q
@@ -412,15 +459,18 @@ with psycopg.connect("postgresql://postgres@127.0.0.1:55432/human2") as con:
    `claim_review_shortlist.csv` — исходную пустую таблицу. Использовать
    `scripts/review_claims.py list/show/record`; автоматический вердикт —
    только подсказка. `supported` требует проверенного evidence.
-2. **Retrieval v2.1 (28–29.12.2026): gold проверен владельцем; следующий
-   шаг — увеличить набор и выбрать реранкер.** Увеличить набор до 100+
-   вопросов (больше перефразировок/мультидок/негативов, отдельная категория
-   «частично отвечаемо»); сравнить Gemma и Qwen3-Reranker-0.6B на большем
-   наборе и выбрать; отдельно откалибровать abstention (у RRF верхний балл —
-   не уверенность; порог на dev подобрать с запасом); попробовать
-   OR-семантику FTS как дополнительный канал, а не замену, либо взвешенный
-   RRF; оценить `rerank-top` 10/20 и инструкцию Qwen3-реранкера. Журнал
-   проверки gold — `benchmarks/stage0/retrieval_gold_review.csv`.
+2. **Retrieval v2.2 (29.12.2026): 120 вопросов и предварительная оценка
+   сделаны.** Следующий шаг — **человеком проверить 60 новых gold-пар**
+   (P21–P40, M21–M40, U21–U40; журнал
+   `benchmarks/stage0/retrieval_gold_review_v2_2.csv`, статус `pending`),
+   затем пересчитать оценку и зафиксировать выбор: предварительно Gemma —
+   качество (test hit@1 0.50, MRR 0.547, multi recall@5 0.475, false_answer
+   0/20), Qwen3 — скорость (~9× быстрее, test hit@1 0.40, MRR 0.511, multi
+   recall@5 0.375, false_answer 1/20); различия при n=20 на тип статистически
+   не доказаны. Пороги abstention: Gemma 5.0, Qwen3 1.5 (по dev; шкалы
+   несравнимы; после проверки gold пересчитать). Дальше — расширять набор
+   (200+), добавлять «частично отвечаемые», оценить `rerank-top` 10/20,
+   попробовать OR-семантику FTS как дополнительный канал/взвешенный RRF.
 3. **Независимые источники и форматы:** сейчас только 23 русских PDF Фреско
    (D-011). Нужны английские/независимые/альтернативные источники, EPUB/HTML/
    DOCX/сканы и OCR; права у всех текущих источников `unknown` — проверить.

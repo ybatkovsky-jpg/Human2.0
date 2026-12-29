@@ -375,3 +375,86 @@ python scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retriev
 Промежуточные отчёты по отдельным реранкерам в Git не коммитятся (их можно
 пересоздать командами выше); в репозитории лежит только итоговый
 `retrieval_v2_1_comparison.json`.
+
+Набор v2.1 позже расширен до 120 вопросов (v2.2) — см. следующий раздел;
+цифры v2.1 остаются историческим срезом на 60 вопросах.
+
+## Retrieval v2.2 (29.12.2026): 120 вопросов, выбор реранкера и abstention
+
+Набор `retrieval_queries_v2_2.json` — **120 вопросов**: 40 перефразировок,
+40 мультидокументных, 40 без ответа; **60 dev / 60 test** (по 20 каждого
+типа в каждом сплите). Первые 60 — проверенные вопросы v2.1 (с исправленным
+gold). Новые 60 (P21–P40, M21–M40, U21–U40) составлены ИИ и на момент
+коммита **ещё не проверены человеком**: их gold-страницы проверены на
+существование в БД, а 20 новых вопросов «без ответа» — на отсутствие тем в
+678 чанках (Нолан, Олимпиада-2024, Сидней/2026, Илон Маск, курс доллара
+2026, Гарри Поттер, Аргентина-2022, OpenAI, YouTube-канал/2025, Nissan Leaf;
+Евровидение-2024, суперкомпьютер 2025, теория струн, процессор M4,
+Парижское соглашение, «Золотой мяч»-2024, «Дюна», Google-2025, Бразилия-2026,
+Егор Летов). Журнал проверки — `retrieval_gold_review_v2_2.csv`: 60 строк
+унаследовано проверенными, 60 новых — `pending`. **Поэтому метрики v2.2
+предварительные** до ручной выверки новых 60 пар; после неё цифры могут
+измениться (как это уже было с M19 в v2.1).
+
+Оценщик тот же (`scripts/eval_retrieval_v2_1.py`), с `--queries` на v2.2 и
+кэшем векторов `data/retrieval_v2_2_query_vectors.json` (120 вопросов,
+вне Git); в отчёт можно передать `--dataset-note`. Результаты на **test**
+(n=20 на тип; порог abstention выбран только на dev):
+
+| Метод | paraphrase hit@1 | hit@5 | MRR@10 | multi all@5 | multi recall@5 | unanswerable false_answer | answered_rate | AUROC |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| FTS (AND) | 0.00 | 0.00 | 0.000 | 0.00 | 0.000 | 0.00 | 0.00 | 0.500 |
+| FTS-OR | 0.20 | 0.40 | 0.279 | 0.00 | 0.200 | 0.15 | 0.60 | 0.811 |
+| Qwen3-Embedding-4B | 0.35 | 0.60 | 0.454 | 0.10 | 0.300 | 0.10 | 0.925 | 0.955 |
+| EmbeddingGemma 2 | 0.35 | 0.45 | 0.401 | 0.15 | 0.400 | 0.05 | 0.70 | 0.938 |
+| Hybrid RRF (FTS-AND) | 0.45 | 0.55 | 0.487 | 0.05 | 0.300 | 0.40 | 0.55 | 0.615 |
+| Hybrid RRF (FTS-OR) | 0.30 | 0.65 | 0.435 | 0.05 | 0.275 | 0.45 | 0.60 | 0.612 |
+| Hybrid RRF-OR + Gemma reranker | 0.50 | 0.55 | 0.547 | 0.20 | 0.475 | 0.00 | 1.00 | 1.000 |
+| Hybrid RRF-OR + Qwen3-Reranker-0.6B | 0.40 | 0.60 | 0.511 | 0.10 | 0.375 | 0.05 | 0.975 | 0.983 |
+
+Dev (n=20 на тип, для контроля): `hybrid_rrf_or` — paraphrase hit@1 0.50,
+hit@5 0.85, MRR 0.646, multi all@5 0.10, recall@5 0.35; Gemma-реранкер —
+hit@1 0.65, hit@5 0.90, MRR 0.742, multi all@5 0.35, recall@5 0.62;
+Qwen3-реранкер — hit@1 0.60, hit@5 0.90, MRR 0.742, multi all@5 0.20,
+recall@5 0.42. Полные dev/test/all, пороги, top-5 и per-query — в
+`retrieval_v2_2_comparison.json`.
+
+**Выбор реранкера (предварительно, до проверки новых 60 gold).** По качеству
+ранжирования на test Gemma впереди Qwen3 по всем метрикам: paraphrase hit@1
+0.50 vs 0.40, MRR 0.547 vs 0.511, multi all@5 0.20 vs 0.10, recall@5 0.475
+vs 0.375; на dev то же направление (hit@1 0.65 vs 0.60, multi recall@5 0.62
+vs 0.42 при равном MRR 0.742). Но при n=20 на тип различия **статистически не
+доказаны**: точный тест Мак-Немара для paraphrase hit@1 p=0.625, для multi
+all@5 p=0.50; bootstrap 95% CI разности (Gemma−Qwen): MRR −0.072…+0.146,
+multi recall@5 0.000…+0.225 (на 20 вопросах одно попадание = 0.05).
+**Рекомендация:** Gemma — как основной реранкер для качества; Qwen3 — как
+быстрый вариант (1800 пар за 35.3 с, вся оценка 54.7 с против 493.1 с у
+Gemma, т.е. ~9× быстрее), если скорость важнее. Окончательно выбирать после
+ручной проверки новых 60 gold и, желательно, ещё большего набора.
+
+**Калибровка abstention (сырой скор реранкера; пороги в шкалах моделей
+несравнимы).** Порог выбирался только на dev (максимум balanced accuracy):
+
+- **Gemma**: порог `5.0` (оценка 0–10). На dev ответы на все 40 отвечаемых
+  вопросов имеют скор ≥ 8.0, все 20 «без ответа» — ≤ 2.0 (широкий зазор);
+  на test: false_answer **0/20**, answered 40/40, AUROC 1.000. Для Gemma это
+  чистое разделение; порог 5.0 можно использовать как рабочий.
+- **Qwen3-Reranker**: порог `1.5` (логиты). На dev минимум отвечаемых
+  1.5625 против максимума «без ответа» 1.4375 — зазор всего ~0.125; на test
+  false_answer **1/20** (U06 «Сколько сотрудников работало в The Venus
+  Project в 2026 году?», скор 2.875), answered 39/40 (пропущен M33, скор
+  −4.375), AUROC 0.983. Надёжного запаса нет: нужна дополнительная защита
+  (например, правило про годы/сущности вне корпуса) или больший dev.
+
+Пороги откалиброваны на 60 dev-вопросах (40 отвечаемых / 20 без ответа);
+подбирать их по test нельзя, а после проверки новых gold пороги нужно
+пересчитать. Запуск на v2.2:
+
+```powershell
+python scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --cache-only --embed-device cuda --query-cache data\retrieval_v2_2_query_vectors.json
+# Gemma (сервер запущен):
+python scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker gemma --out benchmarks\stage0\retrieval_v2_2_gemma.json
+# Qwen3 (Gemma остановлена):
+python scripts\eval_retrieval_v2_1.py --queries benchmarks\stage0\retrieval_queries_v2_2.json --query-cache data\retrieval_v2_2_query_vectors.json --reranker qwen3 --out benchmarks\stage0\retrieval_v2_2_qwen3.json
+python scripts\merge_retrieval_v2_1_reports.py --gemma benchmarks\stage0\retrieval_v2_2_gemma.json --qwen3 benchmarks\stage0\retrieval_v2_2_qwen3.json --out benchmarks\stage0\retrieval_v2_2_comparison.json
+```

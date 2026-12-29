@@ -123,6 +123,19 @@ class DatasetTests(unittest.TestCase):
         self.assertEqual(sum(1 for q in queries if q["split"] == "test"), 30)
         self.assertTrue(all(len(q["gold"]) == 2 for q in queries if q["kind"] == "multi_doc"))
 
+    def test_v22_dataset_shape(self):
+        queries = ev2.load_queries(ROOT / "benchmarks" / "stage0" / "retrieval_queries_v2_2.json")
+        self.assertEqual(len(queries), 120)
+        self.assertEqual(
+            {kind: sum(1 for q in queries if q["kind"] == kind) for kind in ("paraphrase", "multi_doc", "unanswerable")},
+            {"paraphrase": 40, "multi_doc": 40, "unanswerable": 40},
+        )
+        self.assertEqual(sum(1 for q in queries if q["split"] == "dev"), 60)
+        self.assertEqual(sum(1 for q in queries if q["split"] == "test"), 60)
+        self.assertTrue(all(len(q["gold"]) == 2 for q in queries if q["kind"] == "multi_doc"))
+        self.assertTrue(all(not q["gold"] for q in queries if q["kind"] == "unanswerable"))
+        self.assertEqual(len({q["id"] for q in queries}), 120)
+
 
 class FtsOrTests(unittest.TestCase):
     def test_build_or_tsquery(self):

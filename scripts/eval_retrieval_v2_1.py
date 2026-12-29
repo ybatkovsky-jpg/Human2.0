@@ -163,6 +163,11 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--queries", default=str(QUERIES_PATH))
     parser.add_argument("--out", default=str(OUT_PATH))
     parser.add_argument("--query-cache", default=None)
+    parser.add_argument(
+        "--dataset-note",
+        default=None,
+        help="override dataset_note in the report (default: built-in v2.1 note)",
+    )
     parser.add_argument("--cache-only", action="store_true")
     parser.add_argument("--embed-device", choices=["cuda", "cpu"], default="cuda")
     parser.add_argument("--rerank-top", type=int, default=15)
@@ -362,7 +367,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         "timestamp_utc": datetime.now(timezone.utc).isoformat(),
         "queries_file": queries_label,
         "query_count": len(queries),
-        "dataset_note": DATASET_NOTE,
+        "dataset_note": args.dataset_note or DATASET_NOTE,
         "methods_evaluated": list(rankings_by_method),
         "rerankers": reranker_meta,
         "elapsed_s": round(time.monotonic() - started, 1),
