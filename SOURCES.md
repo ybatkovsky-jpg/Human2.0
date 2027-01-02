@@ -161,6 +161,45 @@
 | D16 | Internet Archive | Архивные/открытые материалы с учётом прав | https://archive.org/advancedsearch.php |
 | D17 | Open Knowledge Repository (World Bank) | Официальные публикации/отчёты | https://openknowledge.worldbank.org/ |
 
+## L. Локальная библиотека владельца (FB2, Flibusta)
+
+**Путь:** `E:\LITERATURA\Большие БИБЛИОТЕКИ\fb2.Flibusta.Net`.
+**Каталог:** `flibusta_fb2_local.inpx` (метаданные); тексты — в `*.zip`.
+**Дата доступа:** 31.12.2026.
+**Правовой статус:** права и лицензии не установлены; библиотека
+используется локально для чтения и исследования. Полные тексты в Git не
+включаются, публичная перераздача не предполагается.
+**Локальные извлечения:** `data/library_texts/<slug>.txt` (вне Git);
+`fileid` — идентификатор FB2 в INPX/архиве.
+**Ограничение:** локальные файлы — переводы/издания разного качества;
+перед внешней публикацией сверять выходные данные и цитировать по
+печатному изданию.
+
+| ID | Библиографическая запись | Локальный файл / статус |
+|---|---|---|
+| L01 | Rawls J. *A Theory of Justice*. 1971 (rev. 1999). Рус. пер. «Теория справедливости». | fileid 324213; `f.fb2-322394-325325.zip`; `rawls_324213` |
+| L02 | Kymlicka W. *Contemporary Political Philosophy: An Introduction*. 1990/2002. Рус. пер. «Современная политическая философия». | fileid 520712; `f.fb2-519154-522151.zip`; `kymlicka_520712` |
+| L03 | Habermas J. *The Inclusion of the Other: Studies in Political Theory*. 1996/1998. Рус. пер. «Вовлечение другого». | fileid 290561; `f.fb2-290407-294077.zip`; `habermas_290561` |
+| L04 | Habermas J. «Политические работы» (сборник, рус. пер.). | fileid 274904; `f.fb2-270105-275617.zip`; `habermas_274904` |
+| L05 | Habermas J. «Новая структурная трансформация публичной сферы и делиберативная политика» (рус. пер.). | fileid 764449; `f.fb2-759836-765669.zip`; `habermas_764449` |
+| L06 | Nussbaum M. *Political Emotions: Why Love Matters for Justice*. 2013. Рус. пер. «Политические эмоции». | fileid 737839; `f.fb2-734724-739321.zip`; `nussbaum_737839` |
+| L07 | Nussbaum M. *Not for Profit: Why Democracy Needs the Humanities*. 2010. Рус. пер. «Не ради прибыли». | fileid 406774; `f.fb2-406402-412295.zip`; `nussbaum_406774` |
+| L08 | Polanyi K. *The Great Transformation*. 1944. Рус. пер. «Великая трансформация». | fileid 273943; `f.fb2-270105-275617.zip`; `polanyi_273943` |
+| L09 | Ostrom E. *Governing the Commons*. 1990. Рус. пер. «Управление общим». | fileid 459146; `f.fb2-456073-459343.zip`; `ostrom_459146` |
+| L10 | Meadows D., Randers J., Meadows D. *Limits to Growth: The 30-Year Update*. 2004. Рус. пер. «Пределы роста. 30 лет спустя». | fileid 265937; `f.fb2-263214-266671.zip`; `meadows_265937` |
+| L11 | Piketty T. *Capital in the Twenty-First Century*. 2013/2014. Рус. пер. «Капитал в XXI веке». | fileid 428860; `f.fb2-428055-430932.zip`; `piketty_428860` |
+| L12 | Stiglitz J. E. *The Price of Inequality*. 2012. Рус. пер. «Цена неравенства». | fileid 621325; `f.fb2-619169-622179.zip`; `stiglitz_621325` |
+| L13 | Skinner Q. *Machiavelli: A Very Short Introduction*. 2000. Рус. пер. «Макиавелли. Очень краткое введение». | fileid 314153; `f.fb2-311762-314957.zip`; `skinner_314153` |
+| L14 | Pocock J. G. A. *The Machiavellian Moment*. 1975. Рус. пер. «Момент Макиавелли». | fileid 646299; `f.fb2-643929-647058.zip`; `pocock_646299` |
+
+**Не найдены (на момент поиска; не вывод об отсутствии):** Сен А.
+(*Развитие как свобода*, *Идея справедливости*), Петтит Ф.
+(*Республиканизм*), Рауорт К. (*Экономика пончика*), Эспинг-Андерсен Г.
+(*Три мира капитализма благосостояния*). Для этих направлений нужны
+отдельные источники/библиотеки.
+
+**Связанные локальные материалы:** [внешняя теоретическая сверка](research/theory/theory_v0_7_external_theory_review_v0_1.md).
+
 ## Проверочные замечания
 
 - Vendor benchmark (Gemma 4, Qwen3.8, PaddleOCR и др.) — заявления разработчиков, а не независимые измерения. Локальный benchmark обязателен.
